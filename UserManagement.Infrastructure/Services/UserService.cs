@@ -89,11 +89,6 @@ namespace UserManagement.Infrastructure.Services
                     continue;
                 }
 
-                //if (!user.IsActive)
-                //{
-                //    continue;
-                //}
-
                 var roles =
                     await _userManager.GetRolesAsync(user);
 

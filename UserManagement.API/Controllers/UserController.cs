@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 using UserManagement.Application.DTOs.User;
 using UserManagement.Application.Interfaces;
 using UserManagement.Infrastructure.Services;
@@ -34,6 +35,7 @@ namespace UserManagement.API.Controllers
 
 
         [HttpGet("get-all-users")]
+        [AllowAnonymous]
         public async Task<IActionResult> GetAllUsers()
         {
             var result = await _userService.GetAllUsersAsync();
@@ -47,6 +49,7 @@ namespace UserManagement.API.Controllers
         }
 
         [HttpGet("get-user/{userId}")]
+        [AllowAnonymous]
         public async Task<IActionResult> GetUserById(string userId)
         {
             var result = await _userService.GetUserByIdAsync(userId);
@@ -83,6 +86,8 @@ namespace UserManagement.API.Controllers
                 message = "User deleted successfully."
             });
         }
+
+        
 
     }
 }

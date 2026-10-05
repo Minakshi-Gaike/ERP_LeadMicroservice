@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 using UserManagement.Application.DTOs.Account;
 using UserManagement.Application.Interfaces;
 
@@ -18,9 +19,21 @@ namespace UserManagement.API.Controllers
         }
 
         [HttpPost("change-password")]
+        [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
         public async Task<IActionResult> ChangePassword(ChangePasswordDto dto)
         {
-            var result = await _accountService.ChangePasswordAsync(dto);
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (string.IsNullOrWhiteSpace(userId))
+            {
+                return Unauthorized(new
+                {
+                    statusCode = StatusCodes.Status401Unauthorized,
+                    message = "User is not authenticated."
+                });
+            }
+
+            var result = await _accountService.ChangePasswordAsync(userId, dto);
 
             return StatusCode(
                StatusCodes.Status200OK,
@@ -34,16 +47,15 @@ namespace UserManagement.API.Controllers
         [HttpPost("forgot-password")]
         public async Task<IActionResult> ForgotPassword(ForgotPasswordDto dto)
         {
-            var token = await _accountService.ForgotPasswordAsync(dto);
+            var result = await _accountService.ForgotPasswordAsync(dto);
 
             return StatusCode(
-                 StatusCodes.Status200OK,
-                 new
-                 {
-                     statusCode = StatusCodes.Status200OK,
-                     message = "Password reset token generated successfully.",
-                     token = token
-                 });
+                StatusCodes.Status200OK,
+                new
+                {
+                    statusCode = StatusCodes.Status200OK,
+                    message = result
+                });
         }
 
         [HttpPost("reset-password")]

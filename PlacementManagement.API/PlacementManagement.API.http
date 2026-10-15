@@ -1,0 +1,6 @@
+@PlacementManagement.API_HostAddress = http://localhost:5194
+
+GET {{PlacementManagement.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

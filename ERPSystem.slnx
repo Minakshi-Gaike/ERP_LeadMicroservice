@@ -1,5 +1,11 @@
 <Solution>
   <Folder Name="/Services/" />
+  <Folder Name="/Services/BatchManagement/">
+    <Project Path="BatchManagement.API/BatchManagement.API.csproj" Id="864c40eb-9ca8-455d-86b8-b2e74fd4d9f0" />
+    <Project Path="BatchManagement.Application/BatchManagement.Application.csproj" Id="fe16e26a-a393-44b4-ae29-31772bd3f749" />
+    <Project Path="BatchManagement.Domain/BatchManagement.Domain.csproj" Id="03d52dfa-4bd8-45db-be69-2074d7203be4" />
+    <Project Path="BatchManagement.Infrastructure/BatchManagement.Infrastructure.csproj" Id="4deedaaa-a128-427c-8e43-0a60a85c3aa4" />
+  </Folder>
   <Folder Name="/Services/DeveloperManagemnent/">
     <Project Path="DeveloperManagement.API/DeveloperManagement.API.csproj" Id="bcf61709-01e0-4c08-8d5f-b4019b88b807" />
     <Project Path="DeveloperManagement.Application/DeveloperManagement.Application.csproj" Id="d99aa381-f240-4431-a53c-63d84f171e13" />
@@ -12,11 +18,17 @@
     <Project Path="LeadManagement.Domain/LeadManagement.Domain.csproj" Id="fc70fd68-1bc7-4e5e-bc1c-ea0b3698b716" />
     <Project Path="LeadManagement.Infrastructure/LeadManagement.Infrastructure.csproj" Id="15f0fdfa-447c-43a2-973f-367b939b42d2" />
   </Folder>
-  <Folder Name="/Services/StudentManagement/">
-    <Project Path="StudentManagement.API/StudentManagement.API.csproj" />
-    <Project Path="StudentManagement.Application/StudentManagement.Application.csproj" />
-    <Project Path="StudentManagement.Domain/StudentManagement.Domain.csproj" />
-    <Project Path="StudentManagement.Infrastructure/StudentManagement.Infrastructure.csproj" />
+  <Folder Name="/Services/PlacementManagement/">
+    <Project Path="PlacementManagement.API/PlacementManagement.API.csproj" Id="86d99fe2-955d-4715-a6ab-c40fc58d259c" />
+    <Project Path="PlacementManagement.Application/PlacementManagement.Application.csproj" Id="b46f335b-8212-4c8e-bc4f-cadb72be8dfc" />
+    <Project Path="PlacementManagement.Domain/PlacementManagement.Domain.csproj" Id="f935c9e5-e28a-4c28-8cdb-0c7803ae08e6" />
+    <Project Path="PlacementManagement.Infrastructure/PlacementManagement.Infrastructure.csproj" Id="4b593c01-5bd4-4d36-a954-7028b29fd16e" />
+  </Folder>
+  <Folder Name="/Services/StudentManagementv1/">
+    <Project Path="StudentManagementv1.API/StudentManagementv1.API.csproj" />
+    <Project Path="StudentManagementv1.Application/StudentManagementv1.Application.csproj" />
+    <Project Path="StudentManagementv1.Domain/StudentManagementv1.Domain.csproj" />
+    <Project Path="StudentManagementv1.Infrastructure/StudentManagementv1.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/Services/UserManagement/">
     <File Path="README.md" />

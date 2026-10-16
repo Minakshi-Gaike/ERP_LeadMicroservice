@@ -6,4 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\PlacementManagement.Domain\PlacementManagement.Domain.csproj" />
+  </ItemGroup>
+
 </Project>

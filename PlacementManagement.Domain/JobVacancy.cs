@@ -7,6 +7,7 @@ public class JobVacancy
 
     public int CompanyId { get; set; }
     public string CompanyName { get; set; } = string.Empty;
+    public string? Website { get; set; }
 
     public string JobTitle { get; set; } = string.Empty;
 

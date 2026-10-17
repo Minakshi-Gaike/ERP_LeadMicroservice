@@ -1,9 +1,12 @@
 ﻿
-using PlacementManagement.Domain.Entities;
+using PlacementManagement.Application.DTOs;
 
 namespace PlacementManagement.Application.Interfaces;
 
 public interface IJobVacancyRepository
 {
-    Task<List<JobVacancy>> GetOpenJobVacanciesAsync();
+    Task<List<JobVacancyResponseDto>> GetOpenJobVacanciesAsync();
+
+    Task<JobVacancyResponseDto> CreateJobVacancyAsync(
+        CreateJobVacancyDto dto);
 }

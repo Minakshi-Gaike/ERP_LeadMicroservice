@@ -13,9 +13,12 @@ builder.Services.AddPlacementDatabaseConfiguration(
     builder.Configuration);
 
 // Repository Dependency Injection
-builder.Services.AddScoped<
-    IJobVacancyRepository,
-    JobVacancyRepository>();
+builder.Services.AddScoped<IJobVacancyRepository, JobVacancyRepository>();
+
+builder.Services.AddScoped<ICompanyRepository, CompanyRepository>();
+builder.Services.AddScoped<IJobApplicationRepository, JobApplicationRepository>();
+
+
 
 // JWT Authentication Configuration
 builder.Services

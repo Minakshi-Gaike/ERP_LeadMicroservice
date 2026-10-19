@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using PlacementManagement.Application.DTOs;
-using PlacementManagement.Application.Interfaces;
+using PlacementManagement.Application.Interfaces.Services;
 using System.Security.Claims;
 
 namespace PlacementManagement.API.Controllers;
@@ -13,12 +13,12 @@ namespace PlacementManagement.API.Controllers;
 [Authorize]
 public class JobApplicationsController : ControllerBase
 {
-    private readonly IJobApplicationRepository _repository;
+    private readonly IJobApplicationService _service;
 
     public JobApplicationsController(
-        IJobApplicationRepository repository)
+        IJobApplicationService service)
     {
-        _repository = repository;
+        _service = service;
     }
 
     [HttpPost("apply")]
@@ -38,7 +38,7 @@ public class JobApplicationsController : ControllerBase
 
         try
         {
-            var applicationId = await _repository.ApplyForJobAsync(
+            var applicationId = await _service.ApplyForJobAsync(
                 aspNetUserId,
                 dto);
 
@@ -50,10 +50,33 @@ public class JobApplicationsController : ControllerBase
                 applicationStatus = "Applied"
             });
         }
+        catch (HttpRequestException)
+        {
+            return StatusCode(StatusCodes.Status502BadGateway, new
+            {
+                message = "Unable to retrieve student details from Student Management API."
+            });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new
+            {
+                message = ex.Message
+            });
+        }
+
+
         catch (SqlException ex) when (
             ex.Number == 50001 ||
             ex.Number == 50002 ||
             ex.Number == 50003)
+        {
+            return BadRequest(new
+            {
+                message = ex.Message
+            });
+        }
+        catch (ArgumentException ex)
         {
             return BadRequest(new
             {

@@ -1,11 +1,11 @@
 ﻿
 using Microsoft.EntityFrameworkCore;
 using PlacementManagement.Application.DTOs;
-using PlacementManagement.Application.Interfaces;
+using PlacementManagement.Application.Interfaces.Repositories;
 using PlacementManagement.Domain.Entities;
 using PlacementManagement.Infrastructure.Persistence;
 
-namespace PlacementManagement.Infrastructure.Repositories;
+namespace PlacementManagement.Infrastructure.Repositories.JobVacancy;
 
 public class JobVacancyRepository : IJobVacancyRepository
 {

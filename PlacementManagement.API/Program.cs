@@ -1,12 +1,46 @@
 
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
-using PlacementManagement.Infrastructure.Configuration;
 using PlacementManagement.Application.Interfaces;
+using PlacementManagement.Application.Interfaces.Repositories;
+using PlacementManagement.Application.Interfaces.Services;
+using PlacementManagement.Application.Services;
+using PlacementManagement.Infrastructure.Configuration;
 using PlacementManagement.Infrastructure.Repositories;
+using PlacementManagement.Infrastructure.Repositories.JobVacancy;
 using System.Text;
+using PlacementManagement.Infrastructure.Clients;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddTransient<StudentManagementClient>();
+
+
+// HttpClient Configuration for Student Management API
+builder.Services.AddHttpClient("StudentManagement", client =>
+{
+    var baseUrl = builder.Configuration[
+        "StudentManagementApi:BaseUrl"];
+
+    if (string.IsNullOrWhiteSpace(baseUrl) ||
+        !Uri.TryCreate(baseUrl, UriKind.Absolute, out var uri) ||
+        (uri.Scheme != Uri.UriSchemeHttps &&
+         uri.Scheme != Uri.UriSchemeHttp))
+    {
+        throw new InvalidOperationException(
+            "Student Management API BaseUrl is missing or invalid in appsettings.json.");
+    }
+
+    client.BaseAddress = uri;
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
+
+// Register Student Management Client
+builder.Services.AddTransient<
+    IStudentManagementClient,
+    StudentManagementClient>();
+// Register Student Management Client
+builder.Services.AddTransient<IStudentManagementClient, StudentManagementClient>();
+
 
 // Database Configuration
 builder.Services.AddPlacementDatabaseConfiguration(
@@ -17,6 +51,13 @@ builder.Services.AddScoped<IJobVacancyRepository, JobVacancyRepository>();
 
 builder.Services.AddScoped<ICompanyRepository, CompanyRepository>();
 builder.Services.AddScoped<IJobApplicationRepository, JobApplicationRepository>();
+
+//Services
+builder.Services.AddScoped<ICompanyService, CompanyService>();
+builder.Services.AddScoped<IJobVacancyService, JobVacancyService>(); 
+builder.Services.AddScoped<IJobApplicationService,  JobApplicationService>();
+
+
 
 
 

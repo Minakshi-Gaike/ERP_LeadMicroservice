@@ -1,5 +1,4 @@
-﻿
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using PlacementManagement.Application.DTOs;
@@ -12,11 +11,11 @@ namespace PlacementManagement.API.Controllers;
 [Route("api/[controller]")]
 public class CompaniesController : ControllerBase
 {
-    private readonly ICompanyRepository _repository;
+    private readonly ICompanyService _service;
 
-    public CompaniesController(ICompanyRepository repository)
+    public CompaniesController(ICompanyService service)
     {
-        _repository = repository;
+        _service = service;
     }
 
     // Create a new company
@@ -26,22 +25,7 @@ public class CompaniesController : ControllerBase
     {
         try
         {
-            var company = await _repository.CreateCompanyAsync(dto);
-
-            var response = new CompanyResponseDto
-            {
-                CompanyId = company.CompanyId,
-                CompanyName = company.CompanyName,
-                Description = company.Description,
-                Website = company.Website,
-                ContactPersonName = company.ContactPersonName,
-                ContactPersonRole = company.ContactPersonRole,
-                ContactEmail = company.ContactEmail,
-                ContactNumber = company.ContactNumber,
-                IsActive = company.IsActive,
-                IsHiring = company.IsHiring,
-                CreatedAt = company.CreatedAt
-            };
+            var response = await _service.CreateCompanyAsync(dto);
 
             return StatusCode(201, new
             {

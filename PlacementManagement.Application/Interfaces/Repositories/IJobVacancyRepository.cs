@@ -1,7 +1,6 @@
-﻿
-using PlacementManagement.Application.DTOs;
+﻿using PlacementManagement.Application.DTOs;
 
-namespace PlacementManagement.Application.Interfaces;
+namespace PlacementManagement.Application.Interfaces.Repositories;
 
 public interface IJobVacancyRepository
 {

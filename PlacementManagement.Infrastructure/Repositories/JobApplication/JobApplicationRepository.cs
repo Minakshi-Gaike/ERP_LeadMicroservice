@@ -2,7 +2,7 @@
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using PlacementManagement.Application.DTOs;
-using PlacementManagement.Application.Interfaces;
+using PlacementManagement.Application.Interfaces.Repositories;
 using PlacementManagement.Infrastructure.Persistence;
 using System.Data;
 
@@ -15,6 +15,44 @@ public class JobApplicationRepository : IJobApplicationRepository
     public JobApplicationRepository(ApplicationDbContext context)
     {
         _context = context;
+    }
+
+    public async Task<int> GetRegistrationIdByUserIdAsync(string aspNetUserId)
+    {
+        var connectionString = _context.Database.GetConnectionString();
+
+        await using var connection = new SqlConnection(connectionString);
+        await connection.OpenAsync();
+
+        const string sql = @"
+            SELECT TOP (1) r.registration_id
+            FROM erpsystem.AspNetUsers AS u
+            INNER JOIN erpsystem.tblstudent_details AS sd
+                ON (u.Email = sd.email_address
+                    OR u.PhoneNumber = sd.mobile_number
+                    OR u.UserName = sd.student_code)
+            INNER JOIN erpsystem.tblstudent_registrations AS r
+                ON r.student_id = sd.student_id
+            WHERE u.Id = @AspNetUserId
+              AND r.DeletedAt IS NULL
+            ORDER BY r.registration_id DESC;";
+
+        await using var command = new SqlCommand(sql, connection);
+
+        command.Parameters.Add(
+            "@AspNetUserId",
+            SqlDbType.NVarChar,
+            450).Value = aspNetUserId;
+
+        var result = await command.ExecuteScalarAsync();
+
+        if (result == null || result == DBNull.Value)
+        {
+            throw new InvalidOperationException(
+                "No student registration found for the logged-in user.");
+        }
+
+        return Convert.ToInt32(result);
     }
 
     public async Task<int> ApplyForJobAsync(
@@ -51,5 +89,13 @@ public class JobApplicationRepository : IJobApplicationRepository
 
         throw new InvalidOperationException(
             "Job application was not created.");
+    }
+
+    public async Task<List<JobApplicationResponseDto>> GetAllApplicationsAsync()
+    {
+        return await _context.Database
+            .SqlQueryRaw<JobApplicationResponseDto>(
+                "EXEC erpsystem.sp_GetAllJobApplications")
+            .ToListAsync();
     }
 }

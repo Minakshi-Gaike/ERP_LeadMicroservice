@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using PlacementManagement.Application.DTOs;
-using PlacementManagement.Application.Interfaces;
+using PlacementManagement.Application.Interfaces.Services;
 
 namespace PlacementManagement.API.Controllers;
 
@@ -12,18 +12,18 @@ namespace PlacementManagement.API.Controllers;
 [Route("api/[controller]")]
 public class JobVacanciesController : ControllerBase
 {
-    private readonly IJobVacancyRepository _repository;
+    private readonly IJobVacancyService _service;
 
-    public JobVacanciesController(IJobVacancyRepository repository)
+    public JobVacanciesController(IJobVacancyService service)
     {
-        _repository = repository;
+        _service = service;
     }
 
     // Get all open job vacancies
     [HttpGet("open")]
     public async Task<IActionResult> GetOpenJobVacancies()
     {
-        var jobs = await _repository.GetOpenJobVacanciesAsync();
+        var jobs = await _service.GetOpenJobVacanciesAsync();
 
         return Ok(jobs);
     }
@@ -35,7 +35,7 @@ public class JobVacanciesController : ControllerBase
     {
         try
         {
-            var job = await _repository.CreateJobVacancyAsync(dto);
+            var job = await _service.CreateJobVacancyAsync(dto);
 
             return CreatedAtAction(
                 nameof(GetOpenJobVacancies),

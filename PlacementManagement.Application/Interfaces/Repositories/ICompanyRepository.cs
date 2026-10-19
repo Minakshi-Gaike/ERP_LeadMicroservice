@@ -1,8 +1,7 @@
-﻿
-using PlacementManagement.Application.DTOs;
+﻿using PlacementManagement.Application.DTOs;
 using PlacementManagement.Domain.Entities;
 
-namespace PlacementManagement.Application.Interfaces;
+namespace PlacementManagement.Application.Interfaces.Repositories;
 
 public interface ICompanyRepository
 {

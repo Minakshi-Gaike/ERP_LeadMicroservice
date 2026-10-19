@@ -1,9 +1,8 @@
-﻿
-using PlacementManagement.Application.DTOs;
+﻿using PlacementManagement.Application.DTOs;
 
-namespace PlacementManagement.Application.Interfaces;
+namespace PlacementManagement.Application.Interfaces.Services;
 
-public interface IJobApplicationRepository
+public interface IJobApplicationService
 {
     Task<int> ApplyForJobAsync(
         string aspNetUserId,

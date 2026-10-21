@@ -17,7 +17,8 @@ public class JobApplicationRepository : IJobApplicationRepository
         _context = context;
     }
 
-    public async Task<int> GetRegistrationIdByUserIdAsync(string aspNetUserId)
+    public async Task<int> GetRegistrationIdByUserIdAsync(
+        string aspNetUserId)
     {
         var connectionString = _context.Database.GetConnectionString();
 
@@ -28,9 +29,11 @@ public class JobApplicationRepository : IJobApplicationRepository
             SELECT TOP (1) r.registration_id
             FROM erpsystem.AspNetUsers AS u
             INNER JOIN erpsystem.tblstudent_details AS sd
-                ON (u.Email = sd.email_address
+                ON (
+                    u.Email = sd.email_address
                     OR u.PhoneNumber = sd.mobile_number
-                    OR u.UserName = sd.student_code)
+                    OR u.UserName = sd.student_code
+                )
             INNER JOIN erpsystem.tblstudent_registrations AS r
                 ON r.student_id = sd.student_id
             WHERE u.Id = @AspNetUserId
@@ -64,34 +67,128 @@ public class JobApplicationRepository : IJobApplicationRepository
         await using var connection = new SqlConnection(connectionString);
         await connection.OpenAsync();
 
-        await using var command = new SqlCommand(
-            "erpsystem.sp_JobApplications",
-            connection);
+        await using var transaction =
+            (SqlTransaction)await connection.BeginTransactionAsync();
 
-        command.CommandType = CommandType.StoredProcedure;
-
-        command.Parameters.Add(
-            "@AspNetUserId",
-            SqlDbType.NVarChar,
-            450).Value = aspNetUserId;
-
-        command.Parameters.Add(
-            "@JobId",
-            SqlDbType.Int).Value = dto.JobId;
-
-        await using var reader = await command.ExecuteReaderAsync();
-
-        if (await reader.ReadAsync())
+        try
         {
-            return reader.GetInt32(
-                reader.GetOrdinal("ApplicationId"));
-        }
+            int applicationId;
 
-        throw new InvalidOperationException(
-            "Job application was not created.");
+            // Step 1: Create the job application
+            await using (var command = new SqlCommand(
+                "erpsystem.sp_JobApplications",
+                connection,
+                transaction))
+            {
+                command.CommandType = CommandType.StoredProcedure;
+
+                command.Parameters.Add(
+                    "@AspNetUserId",
+                    SqlDbType.NVarChar,
+                    450).Value = aspNetUserId;
+
+                command.Parameters.Add(
+                    "@JobId",
+                    SqlDbType.Int).Value = dto.JobId;
+
+                await using var reader = await command.ExecuteReaderAsync();
+
+                if (!await reader.ReadAsync())
+                {
+                    throw new InvalidOperationException(
+                        "Job application was not created.");
+                }
+
+                applicationId = reader.GetInt32(
+                    reader.GetOrdinal("ApplicationId"));
+
+                // Read the other returned fields to validate the SP response.
+                _ = reader.GetInt32(
+                    reader.GetOrdinal("StudentRegistrationId"));
+
+                _ = reader.GetInt32(
+                    reader.GetOrdinal("JobId"));
+
+                _ = reader.GetString(
+                    reader.GetOrdinal("ApplicationStatus"));
+            }
+
+            // Step 2: Save the HR notification
+            const string notificationSql = @"
+                INSERT INTO erpsystem.tbl_job_application_notifications
+                (
+                    ApplicationId,
+                    StudentRegistrationId,
+                    StudentName,
+                    JobId,
+                    JobTitle,
+                    CompanyName,
+                    Message
+                )
+                SELECT
+                    ja.ApplicationId,
+                    ja.StudentRegistrationId,
+                    CONCAT(
+                        ISNULL(sd.student_name, ''),
+                        CASE
+                            WHEN NULLIF(sd.last_name, '') IS NOT NULL
+                            THEN CONCAT(' ', sd.last_name)
+                            ELSE ''
+                        END
+                    ),
+                    ja.JobId,
+                    jv.JobTitle,
+                    c.CompanyName,
+                    CONCAT(
+                        'New job application received from ',
+                        ISNULL(sd.student_name, 'Student'),
+                        ' for ',
+                        jv.JobTitle,
+                        '.'
+                    )
+                FROM erpsystem.tblJobApplications AS ja
+                INNER JOIN erpsystem.tblstudent_registrations AS sr
+                    ON sr.registration_id = ja.StudentRegistrationId
+                INNER JOIN erpsystem.tblstudent_details AS sd
+                    ON sd.student_id = sr.student_id
+                INNER JOIN erpsystem.tblJobVacancies AS jv
+                    ON jv.JobId = ja.JobId
+                INNER JOIN erpsystem.tblcompanies AS c
+                    ON c.CompanyId = jv.CompanyId
+                WHERE ja.ApplicationId = @ApplicationId;";
+
+            await using (var notificationCommand = new SqlCommand(
+                notificationSql,
+                connection,
+                transaction))
+            {
+                notificationCommand.Parameters.Add(
+                    "@ApplicationId",
+                    SqlDbType.Int).Value = applicationId;
+
+                var rowsInserted =
+                    await notificationCommand.ExecuteNonQueryAsync();
+
+                if (rowsInserted == 0)
+                {
+                    throw new InvalidOperationException(
+                        "Notification details could not be found for this application.");
+                }
+            }
+
+            await transaction.CommitAsync();
+
+            return applicationId;
+        }
+        catch
+        {
+            await transaction.RollbackAsync();
+            throw;
+        }
     }
 
-    public async Task<List<JobApplicationResponseDto>> GetAllApplicationsAsync()
+    public async Task<List<JobApplicationResponseDto>>
+        GetAllApplicationsAsync()
     {
         return await _context.Database
             .SqlQueryRaw<JobApplicationResponseDto>(

@@ -1,4 +1,5 @@
 ﻿
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
@@ -22,6 +23,7 @@ public class JobApplicationsController : ControllerBase
     }
 
     [HttpPost("apply")]
+    [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
     public async Task<IActionResult> ApplyForJob(
         [FromBody] ApplyJobRequestDto dto)
     {
@@ -84,10 +86,10 @@ public class JobApplicationsController : ControllerBase
             });
         }
     }
+
     [HttpGet("all")]
-    [Authorize(Roles = "Super User")]
     public async Task<IActionResult> GetAllApplications()
-    {
+        {
         try
         {
             var applications =

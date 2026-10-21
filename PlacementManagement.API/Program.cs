@@ -58,36 +58,60 @@ builder.Services.AddScoped<IJobVacancyService, JobVacancyService>();
 builder.Services.AddScoped<IJobApplicationService,  JobApplicationService>();
 
 
-
-
-
 // JWT Authentication Configuration
 builder.Services
-    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddJwtBearer(options =>
+    .AddAuthentication(options =>
     {
-        options.TokenValidationParameters =
-            new TokenValidationParameters
-            {
-                ValidateIssuer = true,
-                ValidIssuer =
-                    builder.Configuration["Jwt:Issuer"],
+        options.DefaultAuthenticateScheme =
+            JwtBearerDefaults.AuthenticationScheme;
 
-                ValidateAudience = true,
-                ValidAudience =
-                    builder.Configuration["Jwt:Audience"],
+        options.DefaultChallengeScheme =
+            JwtBearerDefaults.AuthenticationScheme;
+    })
+    // Student Management JWT
+    .AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = builder.Configuration["Jwt:Issuer"],
 
-                ValidateLifetime = true,
+            ValidateAudience = true,
+            ValidAudience = builder.Configuration["Jwt:Audience"],
 
-                ValidateIssuerSigningKey = true,
-                IssuerSigningKey =
-                    new SymmetricSecurityKey(
-                        Encoding.UTF8.GetBytes(
-                            builder.Configuration["Jwt:Key"]
-                            ?? throw new InvalidOperationException(
-                                "JWT Key is not configured.")))
-            };
+            ValidateLifetime = true,
+
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(
+                    builder.Configuration["Jwt:Key"]
+                    ?? throw new InvalidOperationException(
+                        "Student Management JWT Key is not configured.")))
+        };
     });
+    //// User Management JWT
+    //.AddJwtBearer("UserManagementBearer", options =>
+    //{
+    //    options.TokenValidationParameters = new TokenValidationParameters
+    //    {
+    //        ValidateIssuer = true,
+    //        ValidIssuer = builder.Configuration["UserManagementJwt:Issuer"],
+
+    //        ValidateAudience = true,
+    //        ValidAudience = builder.Configuration["UserManagementJwt:Audience"],
+
+    //        ValidateLifetime = true,
+
+    //        ValidateIssuerSigningKey = true,
+    //        IssuerSigningKey = new SymmetricSecurityKey(
+    //            Encoding.UTF8.GetBytes(
+    //                builder.Configuration["UserManagementJwt:Key"]
+    //                ?? throw new InvalidOperationException(
+    //                    "User Management JWT Key is not configured.")))
+    //    };
+    //});
+
+
 
 // Controllers
 builder.Services.AddControllers();

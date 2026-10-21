@@ -67,6 +67,7 @@ public class JobApplicationService : IJobApplicationService
 
         // Step 3: Submit the application using the existing repository.
         return await _repository.ApplyForJobAsync(
+
             aspNetUserId,
             dto);
     }

@@ -84,4 +84,25 @@ public class JobApplicationsController : ControllerBase
             });
         }
     }
+    [HttpGet("all")]
+    [Authorize(Roles = "Super User")]
+    public async Task<IActionResult> GetAllApplications()
+    {
+        try
+        {
+            var applications =
+                await _service.GetAllApplicationsAsync();
+
+            return Ok(applications);
+        }
+        catch (Exception)
+        {
+            return StatusCode(
+                StatusCodes.Status500InternalServerError,
+                new
+                {
+                    message = "Unable to retrieve job applications."
+                });
+        }
+    }
 }

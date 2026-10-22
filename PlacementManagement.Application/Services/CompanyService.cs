@@ -1,6 +1,6 @@
 ﻿using PlacementManagement.Application.DTOs;
 using PlacementManagement.Application.Interfaces;
-using PlacementManagement.Application.Interfaces.Repositories;
+using PlacementManagement.Application.Interfaces.Repositories.company;
 
 namespace PlacementManagement.Application.Services;
 

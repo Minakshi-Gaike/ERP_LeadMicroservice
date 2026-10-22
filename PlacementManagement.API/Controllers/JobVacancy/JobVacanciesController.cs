@@ -8,7 +8,7 @@ using PlacementManagement.Application.Interfaces.Services;
 namespace PlacementManagement.API.Controllers;
 
 [ApiController]
-[Authorize]
+//[Authorize]
 [Route("api/[controller]")]
 public class JobVacanciesController : ControllerBase
 {
@@ -20,7 +20,8 @@ public class JobVacanciesController : ControllerBase
     }
 
     // Get all open job vacancies
-    [HttpGet("open")]
+    [Authorize(Roles = "Student,HR")]
+    [HttpGet("GetOpenVacancies")]
     public async Task<IActionResult> GetOpenJobVacancies()
     {
         var jobs = await _service.GetOpenJobVacanciesAsync();
@@ -29,7 +30,8 @@ public class JobVacanciesController : ControllerBase
     }
 
     // Create a new job vacancy
-    [HttpPost]
+    [Authorize(Roles = "HR")]
+    [HttpPost("AddJobVacancies")]
     public async Task<IActionResult> CreateJobVacancy(
         [FromBody] CreateJobVacancyDto dto)
     {

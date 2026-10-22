@@ -2,24 +2,17 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using PlacementManagement.Application.Interfaces;
-using PlacementManagement.Application.Interfaces.Repositories;
 using PlacementManagement.Application.Interfaces.Services;
-using PlacementManagement.Application.Services;
-using PlacementManagement.Infrastructure.Configuration;
-using PlacementManagement.Infrastructure.Repositories;
-using PlacementManagement.Infrastructure.Repositories.JobVacancy;
-using System.Text;
 using PlacementManagement.Infrastructure.Clients;
+using PlacementManagement.Infrastructure.Configuration;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddTransient<StudentManagementClient>();
-
 
 // HttpClient Configuration for Student Management API
 builder.Services.AddHttpClient("StudentManagement", client =>
 {
-    var baseUrl = builder.Configuration[
-        "StudentManagementApi:BaseUrl"];
+    var baseUrl = builder.Configuration["StudentManagementApi:BaseUrl"];
 
     if (string.IsNullOrWhiteSpace(baseUrl) ||
         !Uri.TryCreate(baseUrl, UriKind.Absolute, out var uri) ||
@@ -38,25 +31,13 @@ builder.Services.AddHttpClient("StudentManagement", client =>
 builder.Services.AddTransient<
     IStudentManagementClient,
     StudentManagementClient>();
-// Register Student Management Client
-builder.Services.AddTransient<IStudentManagementClient, StudentManagementClient>();
-
 
 // Database Configuration
 builder.Services.AddPlacementDatabaseConfiguration(
     builder.Configuration);
 
-// Repository Dependency Injection
-builder.Services.AddScoped<IJobVacancyRepository, JobVacancyRepository>();
-
-builder.Services.AddScoped<ICompanyRepository, CompanyRepository>();
-builder.Services.AddScoped<IJobApplicationRepository, JobApplicationRepository>();
-
-//Services
-builder.Services.AddScoped<ICompanyService, CompanyService>();
-builder.Services.AddScoped<IJobVacancyService, JobVacancyService>(); 
-builder.Services.AddScoped<IJobApplicationService,  JobApplicationService>();
-
+// Register Repositories and Services
+builder.Services.AddPlacementServices();
 
 // JWT Authentication Configuration
 builder.Services
@@ -68,7 +49,6 @@ builder.Services
         options.DefaultChallengeScheme =
             JwtBearerDefaults.AuthenticationScheme;
     })
-    // Student Management JWT
     .AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, options =>
     {
         options.TokenValidationParameters = new TokenValidationParameters
@@ -88,37 +68,27 @@ builder.Services
                     ?? throw new InvalidOperationException(
                         "Student Management JWT Key is not configured.")))
         };
+        options.Events = new JwtBearerEvents
+        {
+            OnAuthenticationFailed = context =>
+            {
+                var logger = context.HttpContext.RequestServices
+                    .GetRequiredService<ILogger<Program>>();
+
+                logger.LogError(
+                    context.Exception,
+                    "JWT authentication failed.");
+
+                return Task.CompletedTask;
+            }
+        };
     });
-    //// User Management JWT
-    //.AddJwtBearer("UserManagementBearer", options =>
-    //{
-    //    options.TokenValidationParameters = new TokenValidationParameters
-    //    {
-    //        ValidateIssuer = true,
-    //        ValidIssuer = builder.Configuration["UserManagementJwt:Issuer"],
-
-    //        ValidateAudience = true,
-    //        ValidAudience = builder.Configuration["UserManagementJwt:Audience"],
-
-    //        ValidateLifetime = true,
-
-    //        ValidateIssuerSigningKey = true,
-    //        IssuerSigningKey = new SymmetricSecurityKey(
-    //            Encoding.UTF8.GetBytes(
-    //                builder.Configuration["UserManagementJwt:Key"]
-    //                ?? throw new InvalidOperationException(
-    //                    "User Management JWT Key is not configured.")))
-    //    };
-    //});
-
-
 
 // Controllers
 builder.Services.AddControllers();
 
 // Swagger
 builder.Services.AddEndpointsApiExplorer();
-
 
 builder.Services.AddSwaggerGen(options =>
 {
@@ -141,7 +111,6 @@ builder.Services.AddSwaggerGen(options =>
         });
 });
 
-
 var app = builder.Build();
 
 app.UseSwagger();
@@ -149,7 +118,6 @@ app.UseSwaggerUI();
 
 app.UseHttpsRedirection();
 
-// Authentication must come before Authorization
 app.UseAuthentication();
 app.UseAuthorization();
 

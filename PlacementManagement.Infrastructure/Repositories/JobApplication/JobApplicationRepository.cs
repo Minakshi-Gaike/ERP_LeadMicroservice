@@ -195,4 +195,74 @@ public class JobApplicationRepository : IJobApplicationRepository
                 "EXEC erpsystem.sp_GetAllJobApplications")
             .ToListAsync();
     }
+
+        public async Task<JobApplicationResponseDto?> UpdateJobApplicationStatusAsync(
+        int applicationId,
+        string applicationStatus,
+        string? remarks)
+    {
+        var connectionString = _context.Database.GetConnectionString();
+
+        await using var connection = new SqlConnection(connectionString);
+        await connection.OpenAsync();
+
+        await using var command = new SqlCommand(
+            "erpsystem.sp_UpdateJobApplicationStatus",
+            connection);
+
+        command.CommandType = CommandType.StoredProcedure;
+
+        command.Parameters.Add(
+            "@ApplicationId",
+            SqlDbType.Int).Value = applicationId;
+
+        command.Parameters.Add(
+            "@ApplicationStatus",
+            SqlDbType.VarChar,
+            30).Value = applicationStatus;
+
+        command.Parameters.Add(
+            "@Remarks",
+            SqlDbType.VarChar,
+            1000).Value = (object?)remarks ?? DBNull.Value;
+
+        await using var reader = await command.ExecuteReaderAsync();
+
+        if (!await reader.ReadAsync())
+        {
+            return null;
+        }
+
+        return new JobApplicationResponseDto
+        {
+            ApplicationId = reader.GetInt32(
+                reader.GetOrdinal("ApplicationId")),
+
+            StudentRegistrationId = reader.GetInt32(
+                reader.GetOrdinal("StudentRegistrationId")),
+
+            JobId = reader.GetInt32(
+                reader.GetOrdinal("JobId")),
+
+            ApplicationStatus = reader.GetString(
+                reader.GetOrdinal("ApplicationStatus")),
+
+            Remarks = reader.IsDBNull(reader.GetOrdinal("Remarks"))
+                ? null
+                : reader.GetString(reader.GetOrdinal("Remarks"))
+        };
+    }
+
+
+    public async Task<List<JobApplicationResponseDto>> GetStudentJobApplicationsAsync(
+        string aspNetUserId)
+    {
+        return await _context.Database
+            .SqlQueryRaw<JobApplicationResponseDto>(
+                "EXEC erpsystem.sp_GetStudentJobApplications @AspNetUserId = {0}",
+                aspNetUserId)
+            .ToListAsync();
+    }
+
+
 }

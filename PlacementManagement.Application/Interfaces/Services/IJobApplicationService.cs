@@ -9,4 +9,16 @@ public interface IJobApplicationService
         ApplyJobRequestDto dto);
 
     Task<List<JobApplicationResponseDto>> GetAllApplicationsAsync();
+
+    Task<JobApplicationResponseDto?> UpdateJobApplicationStatusAsync(
+       int applicationId,
+       string applicationStatus,
+ 
+       string? remarks);
+
+
+
+    Task<List<JobApplicationResponseDto>> GetStudentJobApplicationsAsync(
+        string aspNetUserId);
+
 }

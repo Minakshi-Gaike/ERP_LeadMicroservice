@@ -6,8 +6,8 @@ using PlacementManagement.Application.Interfaces;
 
 namespace PlacementManagement.API.Controllers;
 
+[Authorize(Roles = "HR")]
 [ApiController]
-[Authorize]
 [Route("api/[controller]")]
 public class CompaniesController : ControllerBase
 {
@@ -19,7 +19,7 @@ public class CompaniesController : ControllerBase
     }
 
     // Create a new company
-    [HttpPost]
+    [HttpPost("AddCompany")]
     public async Task<IActionResult> CreateCompany(
         [FromBody] CreateCompanyRequestDto dto)
     {

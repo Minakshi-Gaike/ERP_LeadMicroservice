@@ -1,7 +1,7 @@
 ﻿
 using Microsoft.EntityFrameworkCore;
 using PlacementManagement.Application.DTOs;
-using PlacementManagement.Application.Interfaces.Repositories;
+using PlacementManagement.Application.Interfaces.Repositories.company;
 using PlacementManagement.Domain.Entities;
 using PlacementManagement.Infrastructure.Persistence;
 

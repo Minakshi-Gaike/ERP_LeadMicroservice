@@ -8,6 +8,9 @@ namespace LeadManagement.API.Middleware
         private readonly RequestDelegate _next;
         private readonly ILogger<ExceptionHandlingMiddleware> _logger;
 
+        private static readonly JsonSerializerOptions JsonOptions =
+            new(JsonSerializerDefaults.Web);
+
         public ExceptionHandlingMiddleware(
             RequestDelegate next,
             ILogger<ExceptionHandlingMiddleware> logger)
@@ -22,15 +25,31 @@ namespace LeadManagement.API.Middleware
             {
                 await _next(context);
             }
+            catch (OperationCanceledException)
+                when (context.RequestAborted.IsCancellationRequested)
+            {
+                // Client disconnected. Do not generate another response.
+                _logger.LogInformation(
+                    "Request was cancelled by the client. Path: {Path}",
+                    context.Request.Path);
+            }
+            catch (BadHttpRequestException ex)
+            {
+                _logger.LogWarning(
+                    ex,
+                    "Invalid HTTP request. Path: {Path}",
+                    context.Request.Path);
 
-            // =====================================================
-            // 400 - BAD REQUEST
-            // =====================================================
+                await HandleExceptionAsync(
+                    context,
+                    HttpStatusCode.BadRequest,
+                    "Invalid HTTP request.");
+            }
             catch (ArgumentException ex)
             {
                 _logger.LogWarning(
                     ex,
-                    "Validation error. Path: {Path}",
+                    "Invalid request data. Path: {Path}",
                     context.Request.Path);
 
                 await HandleExceptionAsync(
@@ -38,15 +57,42 @@ namespace LeadManagement.API.Middleware
                     HttpStatusCode.BadRequest,
                     ex.Message);
             }
+            catch (SqlException ex) when (
+                ex.Number == 2601 || ex.Number == 2627)
+            {
+                _logger.LogWarning(
+                    ex,
+                    "Duplicate database record. Path: {Path}",
+                    context.Request.Path);
 
+<<<<<<< Updated upstream
             // =====================================================
             // 404 - NOT FOUND
             // =====================================================
+=======
+                await HandleExceptionAsync(
+                    context,
+                    HttpStatusCode.Conflict,
+                    "A record with the same unique value already exists.");
+            }
+            catch (SqlException ex) when (ex.Number == 50000)
+            {
+                _logger.LogWarning(
+                    ex,
+                    "SQL business validation error. Path: {Path}",
+                    context.Request.Path);
+
+                await HandleExceptionAsync(
+                    context,
+                    HttpStatusCode.BadRequest,
+                    "The requested operation could not be completed.");
+            }
+>>>>>>> Stashed changes
             catch (KeyNotFoundException ex)
             {
                 _logger.LogWarning(
                     ex,
-                    "Resource not found. Path: {Path}",
+                    "Requested resource not found. Path: {Path}",
                     context.Request.Path);
 
                 await HandleExceptionAsync(
@@ -54,15 +100,11 @@ namespace LeadManagement.API.Middleware
                     HttpStatusCode.NotFound,
                     ex.Message);
             }
-
-            // =====================================================
-            // 409 - CONFLICT
-            // =====================================================
             catch (InvalidOperationException ex)
             {
                 _logger.LogWarning(
                     ex,
-                    "Business conflict. Path: {Path}",
+                    "Business operation conflict. Path: {Path}",
                     context.Request.Path);
 
                 await HandleExceptionAsync(
@@ -70,10 +112,6 @@ namespace LeadManagement.API.Middleware
                     HttpStatusCode.Conflict,
                     ex.Message);
             }
-
-            // =====================================================
-            // 500 - INTERNAL SERVER ERROR
-            // =====================================================
             catch (Exception ex)
             {
                 _logger.LogError(
@@ -84,7 +122,11 @@ namespace LeadManagement.API.Middleware
                 await HandleExceptionAsync(
                     context,
                     HttpStatusCode.InternalServerError,
+<<<<<<< Updated upstream
                     ex.Message);
+=======
+                    "An unexpected error occurred. Please try again later.");
+>>>>>>> Stashed changes
             }
         }
 
@@ -93,20 +135,33 @@ namespace LeadManagement.API.Middleware
             HttpStatusCode statusCode,
             string message)
         {
+<<<<<<< Updated upstream
             context.Response.ContentType =
                 "application/json";
 
             context.Response.StatusCode =
                 (int)statusCode;
+=======
+            if (context.Response.HasStarted)
+            {
+                throw new InvalidOperationException(
+                    "The response has already started.");
+            }
+
+            context.Response.Clear();
+            context.Response.StatusCode = (int)statusCode;
+            context.Response.ContentType = "application/json";
+>>>>>>> Stashed changes
 
             var response = new
             {
                 statusCode = (int)statusCode,
-                message = message
+                message,
+                traceId = context.TraceIdentifier
             };
 
             await context.Response.WriteAsync(
-                JsonSerializer.Serialize(response));
+                JsonSerializer.Serialize(response, JsonOptions));
         }
     }
 }

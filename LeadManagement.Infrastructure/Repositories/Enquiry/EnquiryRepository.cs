@@ -42,17 +42,17 @@ namespace LeadManagement.Infrastructure.Repositories.Enquiry
             parameters.Add("@birth_date", enquiry.BirthDate);
 
             // Qualification
-            parameters.Add("@qualification_id", enquiry.QualificationID);
+           // parameters.Add("@qualification_id", enquiry.QualificationID);
             //parameters.Add("@qualification", enquiry.Qualification);
 
             // Lead Source
-            parameters.Add("@source_id", enquiry.SourceId);
+           // parameters.Add("@source_id", enquiry.SourceId);
             //parameters.Add("@lead_sources", enquiry.LeadSources);
 
             parameters.Add("@enquiry_fors", enquiry.EnquiryFors);
             parameters.Add("@interested_topics", enquiry.InterestedTopics);
             parameters.Add("@status", enquiry.Status);
-            parameters.Add("@branch_id", enquiry.BranchId);
+           // parameters.Add("@branch_id", enquiry.BranchId);
 
             return await connection.QuerySingleAsync<int>(
                 "erpsystem.sp_tblenquiries",
@@ -64,7 +64,7 @@ namespace LeadManagement.Infrastructure.Repositories.Enquiry
         // UPDATE
         // =====================================================
 
-        public async Task<bool> UpdateAsync(EnquiryDto enquiry)
+        public async Task<bool> UpdateAsync(UpdateEnquiryDto enquiry)
         {
             using var connection = CreateConnection();
 
@@ -82,16 +82,16 @@ namespace LeadManagement.Infrastructure.Repositories.Enquiry
 
             // Qualification
             parameters.Add("@qualification_id", enquiry.QualificationID);
-            //parameters.Add("@qualification", enquiry.Qualification);
+            parameters.Add("@qualification", enquiry.Qualification);
 
             // Lead Source
             parameters.Add("@source_id", enquiry.SourceId);
-            //parameters.Add("@lead_sources", enquiry.LeadSources);
+            parameters.Add("@lead_sources", enquiry.LeadSources);
 
             parameters.Add("@enquiry_fors", enquiry.EnquiryFors);
             parameters.Add("@interested_topics", enquiry.InterestedTopics);
             parameters.Add("@status", enquiry.Status);
-            parameters.Add("@branch_id", enquiry.BranchId);
+           // parameters.Add("@branch_id", enquiry.BranchId);
 
             await connection.ExecuteAsync(
                 "erpsystem.sp_tblenquiries",

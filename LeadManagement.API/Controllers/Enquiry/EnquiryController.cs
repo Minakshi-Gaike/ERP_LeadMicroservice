@@ -1,4 +1,5 @@
-﻿using LeadManagement.Application.DTOs.Enquiry;
+﻿
+using LeadManagement.Application.DTOs.Enquiry;
 using LeadManagement.Application.Interfaces.Services.Enquiry;
 using Microsoft.AspNetCore.Mvc;
 
@@ -15,32 +16,28 @@ namespace LeadManagement.API.Controllers
             _enquiryService = enquiryService;
         }
 
-        // =====================================================
         // CREATE ENQUIRY
-        // POST: api/Enquiry/Create
-        // =====================================================
-
         [HttpPost("Create")]
         public async Task<IActionResult> Create(
             [FromBody] EnquiryDto enquiry)
         {
             var enquiryId = await _enquiryService.CreateAsync(enquiry);
 
-            return Ok(new
-            {
-                message = "Enquiry Created Successfully",
-                enquiryId = enquiryId
-            });
+            return CreatedAtAction(
+                nameof(GetById),
+                new { enquiryId = enquiryId },
+                new
+                {
+                    statusCode = 201,
+                    message = "Enquiry Created Successfully",
+                    enquiryId = enquiryId
+                });
         }
 
-        // =====================================================
         // UPDATE ENQUIRY
-        // PUT: api/Enquiry/Update
-        // =====================================================
-
         [HttpPut("Update")]
         public async Task<IActionResult> Update(
-            [FromBody] EnquiryDto enquiry)
+            [FromBody] UpdateEnquiryDto enquiry)
         {
             var result = await _enquiryService.UpdateAsync(enquiry);
 
@@ -48,25 +45,22 @@ namespace LeadManagement.API.Controllers
             {
                 return NotFound(new
                 {
+                    statusCode = 404,
                     message = "Enquiry not found."
                 });
             }
 
             return Ok(new
             {
+                statusCode = 200,
                 message = "Enquiry Updated Successfully"
             });
         }
 
-        // =====================================================
         // GET ENQUIRY BY ID
-        // GET: api/Enquiry/GetById/{enquiryId}
-        // =====================================================
-
-               [HttpGet("GetById/{enquiryId}")]
+        [HttpGet("GetById/{enquiryId}")]
         public async Task<IActionResult> GetById(int enquiryId)
         {
-            // Validate Enquiry ID
             if (enquiryId <= 0)
             {
                 return BadRequest(new
@@ -90,11 +84,7 @@ namespace LeadManagement.API.Controllers
             return Ok(enquiry);
         }
 
-        // =====================================================
         // GET ALL ENQUIRIES
-        // GET: api/Enquiry/GetAll
-        // =====================================================
-
         [HttpGet("GetAll")]
         public async Task<IActionResult> GetAll()
         {
@@ -103,59 +93,69 @@ namespace LeadManagement.API.Controllers
             return Ok(enquiries);
         }
 
-        // =====================================================
         // DELETE ENQUIRY
-        // DELETE: api/Enquiry/Delete/{enquiryId}
-        // =====================================================
-
         [HttpDelete("Delete/{enquiryId}")]
         public async Task<IActionResult> Delete(int enquiryId)
         {
+            if (enquiryId <= 0)
+            {
+                return BadRequest(new
+                {
+                    statusCode = 400,
+                    message = "Invalid enquiry ID."
+                });
+            }
+
             var result = await _enquiryService.DeleteAsync(enquiryId);
 
             if (!result)
             {
                 return NotFound(new
                 {
+                    statusCode = 404,
                     message = "Enquiry not found."
                 });
             }
 
             return Ok(new
             {
+                statusCode = 200,
                 message = "Enquiry Deleted Successfully"
             });
         }
 
-        // =====================================================
         // RESTORE ENQUIRY
-        // PUT: api/Enquiry/Restore/{enquiryId}
-        // =====================================================
-
         [HttpPut("Restore/{enquiryId}")]
         public async Task<IActionResult> Restore(int enquiryId)
         {
+            if (enquiryId <= 0)
+            {
+                return BadRequest(new
+                {
+                    statusCode = 400,
+                    message = "Invalid enquiry ID."
+                });
+            }
+
             var result = await _enquiryService.RestoreAsync(enquiryId);
 
             if (!result)
             {
                 return NotFound(new
                 {
+                    statusCode = 404,
                     message = "Enquiry not found."
                 });
             }
 
             return Ok(new
             {
+                statusCode = 200,
                 message = "Enquiry Restored Successfully"
             });
         }
 
-        // =====================================================
-        // GET CANDIDATES FOR DROPDOWN
-        // GET: api/Enquiry/Candidates
-        // =====================================================
-
+        // GET CANDIDATES
         [HttpGet("Candidates")]
         public async Task<IActionResult> GetCandidates()
         {

@@ -1,3 +1,4 @@
+
 using LeadManagement.API.Middleware;
 using LeadManagement.Application.Interfaces.Repositories;
 using LeadManagement.Application.Interfaces.Repositories.Enquiry;
@@ -20,19 +21,20 @@ using LeadManagement.Infrastructure.Repositories.Lead;
 using LeadManagement.Infrastructure.Repositories.LeadSource;
 using LeadManagement.Infrastructure.Repositories.TrainingCourse;
 using LeadManagement.Infrastructure.Services;
-
+using Microsoft.AspNetCore.Mvc;
 using Serilog;
-
-
 
 var builder = WebApplication.CreateBuilder(args);
 
-
-// =========================
-// Serilog
-// =========================
+<<<<<<< Updated upstream
+=======
+// =====================================================
+// SERILOG CONFIGURATION
+// =====================================================
 
 Log.Logger = new LoggerConfiguration()
+    .ReadFrom.Configuration(builder.Configuration)
+    .Enrich.FromLogContext()
     .WriteTo.Console()
     .WriteTo.File(
         "Logs/leadmanagement-.log",
@@ -41,99 +43,136 @@ Log.Logger = new LoggerConfiguration()
 
 builder.Host.UseSerilog();
 
+// =====================================================
+// CORS CONFIGURATION
+// =====================================================
 
-// =========================
-// Controllers
-// =========================
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAll", policy =>
+    {
+        policy
+            .AllowAnyOrigin()
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
+>>>>>>> Stashed changes
 
-builder.Services.AddControllers();
+// =====================================================
+// CONTROLLERS AND VALIDATION RESPONSE
+// =====================================================
 
-// =========================
-// Swagger
-// =========================
+builder.Services
+    .AddControllers()
+    .ConfigureApiBehaviorOptions(options =>
+    {
+        options.InvalidModelStateResponseFactory = context =>
+        {
+            var errors = context.ModelState
+                .Where(x => x.Value?.Errors.Count > 0)
+                .ToDictionary(
+                    x => x.Key,
+                    x => x.Value!.Errors
+                        .Select(e =>
+                            string.IsNullOrWhiteSpace(e.ErrorMessage)
+                                ? "Invalid value."
+                                : e.ErrorMessage)
+                        .ToArray()
+                );
 
+            var response = new
+            {
+                statusCode = StatusCodes.Status400BadRequest,
+                message = "One or more validation errors occurred.",
+                errors,
+                traceId = context.HttpContext.TraceIdentifier
+            };
 
+            return new BadRequestObjectResult(response);
+        };
+    });
 
+// =====================================================
+// SWAGGER
+// =====================================================
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-
-
-// =========================
-// Repository Registration
-// =========================
+// =====================================================
+// REPOSITORY REGISTRATION
+// =====================================================
 
 builder.Services.AddScoped<ILeadRepository, LeadRepository>();
-builder.Services.AddScoped<ITrainingCourseRepository,TrainingCourseRepository>();
-builder.Services.AddScoped<IEnquiryFollowupRepository,EnquiryFollowupRepository>();
+builder.Services.AddScoped<ITrainingCourseRepository, TrainingCourseRepository>();
+builder.Services.AddScoped<IEnquiryFollowupRepository, EnquiryFollowupRepository>();
 builder.Services.AddScoped<IEnquiryRepository, EnquiryRepository>();
-builder.Services.AddScoped<ILeadFollowupRepository,LeadFollowupRepository>();
+builder.Services.AddScoped<ILeadFollowupRepository, LeadFollowupRepository>();
 builder.Services.AddScoped<IQualificationRepository, QualificationRepository>();
 builder.Services.AddScoped<ILeadSourceRepository, LeadSourceRepository>();
-builder.Services.AddScoped<ILeadImportRepository,LeadImportRepository>();
+builder.Services.AddScoped<ILeadImportRepository, LeadImportRepository>();
 
-
-
-// =========================
-// Service Registration
-// =========================
+// =====================================================
+// SERVICE REGISTRATION
+// =====================================================
 
 builder.Services.AddScoped<ILeadService, LeadService>();
-builder.Services.AddScoped<ITrainingCourseService,TrainingCourseService>();
+builder.Services.AddScoped<ITrainingCourseService, TrainingCourseService>();
 builder.Services.AddScoped<IEnquiryFollowupService, EnquiryFollowupService>();
 builder.Services.AddScoped<IEnquiryService, EnquiryService>();
-builder.Services.AddScoped<ILeadFollowupService,LeadFollowupService>();
+builder.Services.AddScoped<ILeadFollowupService, LeadFollowupService>();
 builder.Services.AddScoped<IQualificationService, QualificationService>();
 builder.Services.AddScoped<ILeadSourceService, LeadSourceService>();
-builder.Services.AddScoped<ILeadImportService,LeadImportService>();
+builder.Services.AddScoped<ILeadImportService, LeadImportService>();
 
-
-
-
-
-
-
-// =========================
-// Build Application
-// =========================
+// =====================================================
+// BUILD APPLICATION
+// =====================================================
 
 var app = builder.Build();
 
-
-// =========================
-// Swagger
-// =========================
-
-app.UseSwagger();
-
-app.UseSwaggerUI();
-
-
-// =========================
-// Exception Middleware
-// =========================
+// =====================================================
+// GLOBAL EXCEPTION MIDDLEWARE
+// Keep this early in the pipeline
+// =====================================================
 
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 
+// =====================================================
+// SWAGGER
+// =====================================================
 
-// =========================
-// HTTPS
-// =========================
+app.UseSwagger();
+app.UseSwaggerUI();
+
+// =====================================================
+// HTTPS AND CORS
+// =====================================================
 
 app.UseHttpsRedirection();
 
 
-
-// =========================
-// Controllers
-// =========================
+// =====================================================
+// CONTROLLERS
+// =====================================================
 
 app.MapControllers();
 
+// =====================================================
+// RUN
+// =====================================================
 
-// =========================
-// Run
-// =========================
-
-app.Run();
+try
+{
+    Log.Information("LeadManagement API starting...");
+    app.Run();
+}
+catch (Exception ex)
+{
+    Log.Fatal(ex, "LeadManagement API terminated unexpectedly.");
+}
+finally
+{
+    Log.CloseAndFlush();
+}

@@ -18,7 +18,7 @@ namespace LeadManagement.Application.Services.Enquiry
             return await _enquiryRepository.CreateAsync(enquiry);
         }
 
-        public async Task<bool> UpdateAsync(EnquiryDto enquiry)
+        public async Task<bool> UpdateAsync(UpdateEnquiryDto enquiry)
         {
             return await _enquiryRepository.UpdateAsync(enquiry);
         }

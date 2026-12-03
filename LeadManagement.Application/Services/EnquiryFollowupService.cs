@@ -1,4 +1,9 @@
 ﻿
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+
 using LeadManagement.Application.DTOs.EnquiryFollowup;
 using LeadManagement.Application.Interfaces.Repositories.EnquiryFollowup;
 using LeadManagement.Application.Interfaces.Services;
@@ -12,6 +17,29 @@ namespace LeadManagement.Application.Services
         private readonly IEnquiryFollowupRepository _followupRepository;
         private readonly ILogger<EnquiryFollowupService> _logger;
 
+        private static readonly HashSet<string> AllowedStatuses =
+            new(StringComparer.OrdinalIgnoreCase)
+            {
+                "Hot",
+                "Cold",
+                "Warm",
+                "Completed",
+                "Cancelled",
+                "Rescheduled",
+                "Pending",
+                "Call Back",
+                "Contacted",
+                "Not Reachable",
+                "Interested",
+                "Not Interested",
+                "Demo Scheduled",
+                "Demo Completed",
+                "Negotiation",
+                "Payment Issue",
+                "Converted",
+                "Other"
+            };
+
         public EnquiryFollowupService(
             IEnquiryFollowupRepository followupRepository,
             ILogger<EnquiryFollowupService> logger)
@@ -21,105 +49,93 @@ namespace LeadManagement.Application.Services
         }
 
         // =====================================================
-        // CREATE
+        // COMMON VALIDATION
         // =====================================================
 
-        public async Task<int> CreateAsync(
-            EnquiryFollowupDto followup)
+        private static void ValidateStatus(string? status)
         {
-            _logger.LogInformation(
-                "Creating enquiry follow-up. EnquiryId: {EnquiryId}",
-                followup.EnquiryId);
+            if (string.IsNullOrWhiteSpace(status))
+                throw new ArgumentException("Follow-up status is required.");
 
-            // 1. Follow-up date validation
-            if (followup.FollowUpDate == null)
+            if (!AllowedStatuses.Contains(status.Trim()))
             {
-                _logger.LogWarning(
-                    "Enquiry follow-up creation failed: Follow-up date is required.");
-
                 throw new ArgumentException(
-                    "Follow-up date is required.");
+                    "Invalid follow-up status. Please use an allowed status.");
             }
+        }
 
-            // 2. Follow-up by validation
-            if (string.IsNullOrWhiteSpace(followup.FollowUpBy))
-            {
-                _logger.LogWarning(
-                    "Enquiry follow-up creation failed: Follow-up by is required.");
+        private static void ValidateFollowupDetails(
+            int? enquiryId,
+            int? sourceId,
+            DateTime? followUpDate,
+            string? followUpBy,
+            string? description,
+            string? status,
+            DateTime? nextFollowupDate)
+        {
+            if (!enquiryId.HasValue || enquiryId.Value <= 0)
+                throw new ArgumentException("Invalid enquiry ID.");
 
-                throw new ArgumentException(
-                    "Follow-up by is required.");
-            }
+            if (!followUpDate.HasValue)
+                throw new ArgumentException("Follow-up date is required.");
 
-            if (followup.FollowUpBy.Length > 100)
-            {
-                _logger.LogWarning(
-                    "Enquiry follow-up creation failed: Follow-up by exceeds 100 characters.");
+            if (string.IsNullOrWhiteSpace(followUpBy))
+                throw new ArgumentException("Follow-up by is required.");
 
+            if (followUpBy.Trim().Length > 100)
                 throw new ArgumentException(
                     "Follow-up by cannot exceed 100 characters.");
-            }
 
-            // 3. Description validation
-            if (!string.IsNullOrWhiteSpace(followup.Description) &&
-                followup.Description.Length > 8000)
+            if (!string.IsNullOrWhiteSpace(description) &&
+                description.Length > 8000)
             {
-                _logger.LogWarning(
-                    "Enquiry follow-up creation failed: Description exceeds 8000 characters.");
-
                 throw new ArgumentException(
                     "Description cannot exceed 8000 characters.");
             }
 
-            // 4. Status validation
-            if (!string.IsNullOrWhiteSpace(followup.Status))
+            ValidateStatus(status);
+
+            if (nextFollowupDate.HasValue &&
+                nextFollowupDate.Value.Date < followUpDate.Value.Date)
             {
-                var status = followup.Status.Trim();
-
-                if (status != "Hot" &&
-                    status != "Warm" &&
-                    status != "Cold")
-                {
-                    _logger.LogWarning(
-                        "Enquiry follow-up creation failed: Invalid status.");
-
-                    throw new ArgumentException(
-                        "Status must be Hot, Warm, or Cold.");
-                }
-            }
-
-            // 5. Next follow-up date validation
-            if (followup.NextFollowupDate != null &&
-                followup.NextFollowupDate < followup.FollowUpDate)
-            {
-                _logger.LogWarning(
-                    "Enquiry follow-up creation failed: Next follow-up date cannot be earlier than follow-up date.");
-
                 throw new ArgumentException(
                     "Next follow-up date cannot be earlier than follow-up date.");
             }
 
-            // 6. Source ID validation
-            if (followup.SourceId.HasValue &&
-                followup.SourceId.Value <= 0)
-            {
-                _logger.LogWarning(
-                    "Enquiry follow-up creation failed: Invalid SourceId.");
+            if (sourceId.HasValue && sourceId.Value <= 0)
+                throw new ArgumentException("Invalid source ID.");
+        }
 
-                throw new ArgumentException(
-                    "Invalid source ID.");
-            }
+        // =====================================================
+        // CREATE
+        // =====================================================
+
+        public async Task<int> CreateAsync(
+            CreateEnquiryFollowupDto followup)
+        {
+            ArgumentNullException.ThrowIfNull(followup);
+
+            _logger.LogInformation(
+                "Creating enquiry follow-up. EnquiryId: {EnquiryId}",
+                followup.EnquiryId);
+
+            ValidateFollowupDetails(
+                followup.EnquiryId,
+                followup.SourceId,
+                followup.FollowUpDate,
+                followup.FollowUpBy,
+                followup.Description,
+                followup.Status,
+                followup.NextFollowupDate);
 
             var entity = new TblEnquiryFollowup
             {
                 EnquiryId = followup.EnquiryId,
                 SourceId = followup.SourceId,
                 FollowUpDate = followup.FollowUpDate,
-                FollowUpBy = followup.FollowUpBy.Trim(),
-                Description = followup.Description,
-                Status = string.IsNullOrWhiteSpace(followup.Status)
-                    ? null
-                    : followup.Status.Trim(),
+                FollowUpBy = followup.FollowUpBy!.Trim(),
+                Description = followup.Description?.Trim(),
+                Status = followup.Status!.Trim(),
                 NextFollowupDate = followup.NextFollowupDate
             };
 
@@ -138,100 +154,25 @@ namespace LeadManagement.Application.Services
         // =====================================================
 
         public async Task<bool> UpdateAsync(
-            EnquiryFollowupDto followup)
+            UpdateEnquiryFollowupDto followup)
         {
+            ArgumentNullException.ThrowIfNull(followup);
+
             _logger.LogInformation(
                 "Updating enquiry follow-up. FollowupId: {FollowupId}",
                 followup.FollowupId);
 
-            // 1. Follow-up ID validation
             if (followup.FollowupId <= 0)
-            {
-                _logger.LogWarning(
-                    "Enquiry follow-up update failed: Invalid FollowupId.");
+                throw new ArgumentException("Invalid follow-up ID.");
 
-                throw new ArgumentException(
-                    "Invalid follow-up ID.");
-            }
-
-            // 2. Follow-up date validation
-            if (followup.FollowUpDate == null)
-            {
-                _logger.LogWarning(
-                    "Enquiry follow-up update failed: Follow-up date is required.");
-
-                throw new ArgumentException(
-                    "Follow-up date is required.");
-            }
-
-            // 3. Follow-up by validation
-            if (string.IsNullOrWhiteSpace(followup.FollowUpBy))
-            {
-                _logger.LogWarning(
-                    "Enquiry follow-up update failed: Follow-up by is required.");
-
-                throw new ArgumentException(
-                    "Follow-up by is required.");
-            }
-
-            if (followup.FollowUpBy.Length > 100)
-            {
-                _logger.LogWarning(
-                    "Enquiry follow-up update failed: Follow-up by exceeds 100 characters.");
-
-                throw new ArgumentException(
-                    "Follow-up by cannot exceed 100 characters.");
-            }
-
-            // 4. Description validation
-            if (!string.IsNullOrWhiteSpace(followup.Description) &&
-                followup.Description.Length > 8000)
-            {
-                _logger.LogWarning(
-                    "Enquiry follow-up update failed: Description exceeds 8000 characters.");
-
-                throw new ArgumentException(
-                    "Description cannot exceed 8000 characters.");
-            }
-
-            // 5. Status validation
-            if (!string.IsNullOrWhiteSpace(followup.Status))
-            {
-                var status = followup.Status.Trim();
-
-                if (status != "Hot" &&
-                    status != "Warm" &&
-                    status != "Cold")
-                {
-                    _logger.LogWarning(
-                        "Enquiry follow-up update failed: Invalid status.");
-
-                    throw new ArgumentException(
-                        "Status must be Hot, Warm, or Cold.");
-                }
-            }
-
-            // 6. Next follow-up date validation
-            if (followup.NextFollowupDate != null &&
-                followup.NextFollowupDate < followup.FollowUpDate)
-            {
-                _logger.LogWarning(
-                    "Enquiry follow-up update failed: Next follow-up date cannot be earlier than follow-up date.");
-
-                throw new ArgumentException(
-                    "Next follow-up date cannot be earlier than follow-up date.");
-            }
-
-            // 7. Source ID validation
-            if (followup.SourceId.HasValue &&
-                followup.SourceId.Value <= 0)
-            {
-                _logger.LogWarning(
-                    "Enquiry follow-up update failed: Invalid SourceId.");
-
-                throw new ArgumentException(
-                    "Invalid source ID.");
-            }
+            ValidateFollowupDetails(
+                followup.EnquiryId,
+                followup.SourceId,
+                followup.FollowUpDate,
+                followup.FollowUpBy,
+                followup.Description,
+                followup.Status,
+                followup.NextFollowupDate);
 
             var entity = new TblEnquiryFollowup
             {
@@ -239,31 +180,29 @@ namespace LeadManagement.Application.Services
                 EnquiryId = followup.EnquiryId,
                 SourceId = followup.SourceId,
                 FollowUpDate = followup.FollowUpDate,
-                FollowUpBy = followup.FollowUpBy.Trim(),
-                Description = followup.Description,
-                Status = string.IsNullOrWhiteSpace(followup.Status)
-                    ? null
-                    : followup.Status.Trim(),
+                FollowUpBy = followup.FollowUpBy!.Trim(),
+                Description = followup.Description?.Trim(),
+                Status = followup.Status!.Trim(),
                 NextFollowupDate = followup.NextFollowupDate
             };
 
             var result =
                 await _followupRepository.UpdateAsync(entity);
 
-            if (result)
-            {
-                _logger.LogInformation(
-                    "Enquiry follow-up updated successfully. FollowupId: {FollowupId}",
-                    followup.FollowupId);
-            }
-            else
+            if (!result)
             {
                 _logger.LogWarning(
-                    "Enquiry follow-up update failed or follow-up not found. FollowupId: {FollowupId}",
+                    "Enquiry follow-up not found for update. FollowupId: {FollowupId}",
                     followup.FollowupId);
+
+                throw new KeyNotFoundException("Follow-up not found.");
             }
 
-            return result;
+            _logger.LogInformation(
+                "Enquiry follow-up updated successfully. FollowupId: {FollowupId}",
+                followup.FollowupId);
+
+            return true;
         }
 
         // =====================================================
@@ -277,31 +216,25 @@ namespace LeadManagement.Application.Services
                 followupId);
 
             if (followupId <= 0)
-            {
-                _logger.LogWarning(
-                    "Enquiry follow-up deletion failed: Invalid FollowupId.");
-
-                throw new ArgumentException(
-                    "Invalid follow-up ID.");
-            }
+                throw new ArgumentException("Invalid follow-up ID.");
 
             var result =
                 await _followupRepository.DeleteAsync(followupId);
 
-            if (result)
-            {
-                _logger.LogInformation(
-                    "Enquiry follow-up deleted successfully. FollowupId: {FollowupId}",
-                    followupId);
-            }
-            else
+            if (!result)
             {
                 _logger.LogWarning(
-                    "Enquiry follow-up delete failed or follow-up not found. FollowupId: {FollowupId}",
+                    "Enquiry follow-up not found for deletion. FollowupId: {FollowupId}",
                     followupId);
+
+                throw new KeyNotFoundException("Follow-up not found.");
             }
 
-            return result;
+            _logger.LogInformation(
+                "Enquiry follow-up deleted successfully. FollowupId: {FollowupId}",
+                followupId);
+
+            return true;
         }
 
         // =====================================================
@@ -315,52 +248,40 @@ namespace LeadManagement.Application.Services
                 followupId);
 
             if (followupId <= 0)
-            {
-                _logger.LogWarning(
-                    "Enquiry follow-up restore failed: Invalid FollowupId.");
-
-                throw new ArgumentException(
-                    "Invalid follow-up ID.");
-            }
+                throw new ArgumentException("Invalid follow-up ID.");
 
             var result =
                 await _followupRepository.RestoreAsync(followupId);
 
-            if (result)
-            {
-                _logger.LogInformation(
-                    "Enquiry follow-up restored successfully. FollowupId: {FollowupId}",
-                    followupId);
-            }
-            else
+            if (!result)
             {
                 _logger.LogWarning(
-                    "Enquiry follow-up restore failed or follow-up not found. FollowupId: {FollowupId}",
+                    "Deleted enquiry follow-up not found for restore. FollowupId: {FollowupId}",
                     followupId);
+
+                throw new KeyNotFoundException(
+                    "Deleted follow-up not found.");
             }
 
-            return result;
+            _logger.LogInformation(
+                "Enquiry follow-up restored successfully. FollowupId: {FollowupId}",
+                followupId);
+
+            return true;
         }
 
         // =====================================================
         // GET BY ID
         // =====================================================
 
-        public async Task<EnquiryFollowupDto?> GetByIdAsync(
-            int followupId)
+        public async Task<EnquiryFollowupDto?> GetByIdAsync(int followupId)
         {
             _logger.LogInformation(
                 "Getting enquiry follow-up by ID. FollowupId: {FollowupId}",
                 followupId);
 
             if (followupId <= 0)
-            {
-                _logger.LogWarning(
-                    "Get enquiry follow-up failed: Invalid FollowupId.");
-
-                throw new ArgumentException(
-                    "Invalid follow-up ID.");
-            }
+                throw new ArgumentException("Invalid follow-up ID.");
 
             var entity =
                 await _followupRepository.GetByIdAsync(followupId);
@@ -414,11 +335,11 @@ namespace LeadManagement.Application.Services
                     Description = entity.Description,
                     Status = entity.Status,
                     NextFollowupDate = entity.NextFollowupDate
-                });
+                }).ToList();
 
             _logger.LogInformation(
                 "Retrieved {Count} enquiry follow-ups.",
-                followups.Count());
+                followups.Count);
 
             return followups;
         }
@@ -435,13 +356,7 @@ namespace LeadManagement.Application.Services
                 enquiryId);
 
             if (enquiryId <= 0)
-            {
-                _logger.LogWarning(
-                    "Get enquiry follow-ups failed: Invalid EnquiryId.");
-
-                throw new ArgumentException(
-                    "Invalid enquiry ID.");
-            }
+                throw new ArgumentException("Invalid enquiry ID.");
 
             var entities =
                 await _followupRepository.GetByEnquiryIdAsync(enquiryId);
@@ -459,11 +374,11 @@ namespace LeadManagement.Application.Services
                     Description = entity.Description,
                     Status = entity.Status,
                     NextFollowupDate = entity.NextFollowupDate
-                });
+                }).ToList();
 
             _logger.LogInformation(
                 "Retrieved {Count} enquiry follow-ups for EnquiryId: {EnquiryId}",
-                followups.Count(),
+                followups.Count,
                 enquiryId);
 
             return followups;

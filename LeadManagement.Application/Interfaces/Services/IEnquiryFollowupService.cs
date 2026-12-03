@@ -7,20 +7,25 @@ namespace LeadManagement.Application.Interfaces.Services
 {
     public interface IEnquiryFollowupService
     {
-        Task<int> CreateAsync(EnquiryFollowupDto followup);
+        // CREATE
+        Task<int> CreateAsync(CreateEnquiryFollowupDto followup);
 
-        Task<bool> UpdateAsync(EnquiryFollowupDto followup);
+        // UPDATE
+        Task<bool> UpdateAsync(UpdateEnquiryFollowupDto followup);
 
+        // DELETE
         Task<bool> DeleteAsync(int followupId);
 
+        // RESTORE
         Task<bool> RestoreAsync(int followupId);
 
+        // GET BY ID
         Task<EnquiryFollowupDto?> GetByIdAsync(int followupId);
 
+        // GET ALL
         Task<IEnumerable<EnquiryFollowupDto>> GetAllAsync();
 
-        // Get all follow-ups for a specific enquiry
+        // GET BY ENQUIRY ID
         Task<IEnumerable<EnquiryFollowupDto>> GetByEnquiryIdAsync(int enquiryId);
     }
 }
-

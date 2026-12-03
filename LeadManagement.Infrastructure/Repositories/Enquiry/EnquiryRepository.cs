@@ -1,4 +1,5 @@
-﻿using Dapper;
+﻿
+using Dapper;
 using LeadManagement.Application.DTOs.Enquiry;
 using LeadManagement.Application.Interfaces.Repositories.Enquiry;
 using Microsoft.Data.SqlClient;
@@ -23,6 +24,70 @@ namespace LeadManagement.Infrastructure.Repositories.Enquiry
         }
 
         // =====================================================
+        // CHECK EMAIL EXISTS
+        // =====================================================
+
+        public async Task<bool> EmailExistsAsync(
+            string emailAddress,
+            int? excludeEnquiryId = null)
+        {
+            using var connection = CreateConnection();
+
+            const string query = @"
+                SELECT CASE WHEN EXISTS
+                (
+                    SELECT 1
+                    FROM erpsystem.tblenquiries
+                    WHERE LOWER(LTRIM(RTRIM(email_address))) =
+                          LOWER(LTRIM(RTRIM(@EmailAddress)))
+                      AND DeletedAt IS NULL
+                      AND (@ExcludeEnquiryId IS NULL
+                           OR enquiry_id <> @ExcludeEnquiryId)
+                )
+                THEN 1 ELSE 0 END;";
+
+            return await connection.ExecuteScalarAsync<bool>(
+                query,
+                new
+                {
+                    EmailAddress = emailAddress,
+                    ExcludeEnquiryId = excludeEnquiryId
+                });
+        }
+
+        // =====================================================
+        // CHECK MOBILE EXISTS
+        // =====================================================
+
+        public async Task<bool> MobileExistsAsync(
+            string mobileNumber,
+            int? excludeEnquiryId = null)
+        {
+            using var connection = CreateConnection();
+
+            const string query = @"
+                SELECT CASE WHEN EXISTS
+                (
+                    SELECT 1
+                    FROM erpsystem.tblenquiries
+                    WHERE LTRIM(RTRIM(mobile_number)) =
+                          LTRIM(RTRIM(@MobileNumber))
+                      AND DeletedAt IS NULL
+                      AND (@ExcludeEnquiryId IS NULL
+                           OR enquiry_id <> @ExcludeEnquiryId)
+                )
+                THEN 1 ELSE 0 END;";
+
+            return await connection.ExecuteScalarAsync<bool>(
+                query,
+                new
+                {
+                    MobileNumber = mobileNumber,
+                    ExcludeEnquiryId = excludeEnquiryId
+                });
+        }
+
+        // =====================================================
         // CREATE
         // =====================================================
 
@@ -40,19 +105,9 @@ namespace LeadManagement.Infrastructure.Repositories.Enquiry
             parameters.Add("@email_address", enquiry.EmailAddress);
             parameters.Add("@mobile_number", enquiry.MobileNumber);
             parameters.Add("@birth_date", enquiry.BirthDate);
-
-            // Qualification
-           // parameters.Add("@qualification_id", enquiry.QualificationID);
-            //parameters.Add("@qualification", enquiry.Qualification);
-
-            // Lead Source
-           // parameters.Add("@source_id", enquiry.SourceId);
-            //parameters.Add("@lead_sources", enquiry.LeadSources);
-
             parameters.Add("@enquiry_fors", enquiry.EnquiryFors);
             parameters.Add("@interested_topics", enquiry.InterestedTopics);
             parameters.Add("@status", enquiry.Status);
-           // parameters.Add("@branch_id", enquiry.BranchId);
 
             return await connection.QuerySingleAsync<int>(
                 "erpsystem.sp_tblenquiries",
@@ -79,19 +134,13 @@ namespace LeadManagement.Infrastructure.Repositories.Enquiry
             parameters.Add("@email_address", enquiry.EmailAddress);
             parameters.Add("@mobile_number", enquiry.MobileNumber);
             parameters.Add("@birth_date", enquiry.BirthDate);
-
-            // Qualification
             parameters.Add("@qualification_id", enquiry.QualificationID);
             parameters.Add("@qualification", enquiry.Qualification);
-
-            // Lead Source
             parameters.Add("@source_id", enquiry.SourceId);
             parameters.Add("@lead_sources", enquiry.LeadSources);
-
             parameters.Add("@enquiry_fors", enquiry.EnquiryFors);
             parameters.Add("@interested_topics", enquiry.InterestedTopics);
             parameters.Add("@status", enquiry.Status);
-           // parameters.Add("@branch_id", enquiry.BranchId);
 
             await connection.ExecuteAsync(
                 "erpsystem.sp_tblenquiries",

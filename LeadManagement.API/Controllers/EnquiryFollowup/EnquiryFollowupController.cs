@@ -8,7 +8,6 @@ namespace LeadManagement.API.Controllers.EnquiryFollowup
     [Route("api/[controller]")]
     [ApiController]
     //[Authorize(Roles = "Counsellor, Super User")]
-
     public class EnquiryFollowupController : ControllerBase
     {
         private readonly IEnquiryFollowupService _followupService;
@@ -40,10 +39,23 @@ namespace LeadManagement.API.Controllers.EnquiryFollowup
         [HttpGet("{id:int}")]
         public async Task<IActionResult> GetById(int id)
         {
+            if (id <= 0)
+            {
+                return BadRequest(new
+                {
+                    message = "Valid Followup ID is required."
+                });
+            }
+
             var followup = await _followupService.GetByIdAsync(id);
 
             if (followup == null)
-                return NotFound();
+            {
+                return NotFound(new
+                {
+                    message = "Follow-up not found."
+                });
+            }
 
             return Ok(followup);
         }
@@ -55,16 +67,19 @@ namespace LeadManagement.API.Controllers.EnquiryFollowup
 
         [HttpPost("Create")]
         public async Task<IActionResult> Create(
-            [FromBody] EnquiryFollowupDto followup)
+            [FromBody] CreateEnquiryFollowupDto followup)
         {
             var followupId =
                 await _followupService.CreateAsync(followup);
 
-            return Ok(new
-            {
-                message = "Follow Up Created Successfully",
-                followupId = followupId
-            });
+            return CreatedAtAction(
+                nameof(GetById),
+                new { id = followupId },
+                new
+                {
+                    message = "Follow Up Created Successfully",
+                    followupId = followupId
+                });
         }
 
         // =====================================================
@@ -75,8 +90,16 @@ namespace LeadManagement.API.Controllers.EnquiryFollowup
         [HttpPut("Update/{id:int}")]
         public async Task<IActionResult> Update(
             int id,
-            [FromBody] EnquiryFollowupDto followup)
+            [FromBody] UpdateEnquiryFollowupDto followup)
         {
+            if (id <= 0)
+            {
+                return BadRequest(new
+                {
+                    message = "Valid Followup ID is required."
+                });
+            }
+
             followup.FollowupId = id;
 
             await _followupService.UpdateAsync(followup);
@@ -95,6 +118,14 @@ namespace LeadManagement.API.Controllers.EnquiryFollowup
         [HttpDelete("Delete/{id:int}")]
         public async Task<IActionResult> Delete(int id)
         {
+            if (id <= 0)
+            {
+                return BadRequest(new
+                {
+                    message = "Valid Followup ID is required."
+                });
+            }
+
             await _followupService.DeleteAsync(id);
 
             return Ok(new
@@ -111,6 +142,14 @@ namespace LeadManagement.API.Controllers.EnquiryFollowup
         [HttpPut("restore/{id:int}")]
         public async Task<IActionResult> Restore(int id)
         {
+            if (id <= 0)
+            {
+                return BadRequest(new
+                {
+                    message = "Valid Followup ID is required."
+                });
+            }
+
             await _followupService.RestoreAsync(id);
 
             return Ok(new
@@ -127,16 +166,16 @@ namespace LeadManagement.API.Controllers.EnquiryFollowup
         [HttpGet("enquiry/{enquiryId:int}")]
         public async Task<IActionResult> GetByEnquiryId(int enquiryId)
         {
-            var followups =
-                await _followupService.GetByEnquiryIdAsync(enquiryId);
-
-            if (followups == null || !followups.Any())
+            if (enquiryId <= 0)
             {
-                return NotFound(new
+                return BadRequest(new
                 {
-                    message = "No follow-ups found for this enquiry."
+                    message = "Valid Enquiry ID is required."
                 });
             }
+
+            var followups =
+                await _followupService.GetByEnquiryIdAsync(enquiryId);
 
             return Ok(followups);
         }

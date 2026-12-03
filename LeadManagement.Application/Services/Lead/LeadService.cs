@@ -25,7 +25,8 @@ namespace LeadManagement.Application.Services.Lead
         // CREATE
         // =====================================================
 
-        public async Task<int> CreateAsync(LeadDto lead)
+
+        public async Task<int> CreateAsync(CreateLeadDto lead)
         {
             _logger.LogInformation(
                 "Creating new lead. Email: {Email}, Mobile: {Mobile}, SourceId: {SourceId}",
@@ -33,181 +34,84 @@ namespace LeadManagement.Application.Services.Lead
                 lead.MobileNumber,
                 lead.SourceId);
 
-            if (string.IsNullOrWhiteSpace(lead.CandidateName))
-                throw new ArgumentException(
-                    "Candidate name is required.");
-
-            if (lead.CandidateName.Length > 100)
-                throw new ArgumentException(
-                    "Candidate name cannot exceed 100 characters.");
-
-            if (string.IsNullOrWhiteSpace(lead.EmailAddress))
-                throw new ArgumentException(
-                    "Email address is required.");
-
-            if (!IsValidEmail(lead.EmailAddress))
-                throw new ArgumentException(
-                    "Please enter a valid email address.");
-
-            if (string.IsNullOrWhiteSpace(lead.MobileNumber))
-                throw new ArgumentException(
-                    "Mobile number is required.");
-
-            if (!IsValidMobile(lead.MobileNumber))
-                throw new ArgumentException(
-                    "Mobile number must contain exactly 10 digits.");
-
-            if (string.IsNullOrWhiteSpace(lead.TrainingType))
-                throw new ArgumentException(
-                    "Training type is required.");
-
-            if (lead.TrainingType.Length > 20)
-                throw new ArgumentException(
-                    "Training type cannot exceed 20 characters.");
-
-            if (!string.IsNullOrWhiteSpace(lead.Status) &&
-                lead.Status.Length > 20)
-            {
-                throw new ArgumentException(
-                    "Status cannot exceed 20 characters.");
-            }
-
-            if (lead.SourceId.HasValue &&
-                lead.SourceId <= 0)
-            {
-                throw new ArgumentException(
-                    "SourceId must be greater than 0.");
-            }
-
             if (await _leadRepository.EmailExistsAsync(
-                lead.EmailAddress.Trim()))
+                lead.EmailAddress!.Trim()))
             {
-                throw new ArgumentException(
+                throw new InvalidOperationException(
                     "A lead with this email address already exists.");
             }
 
             if (await _leadRepository.MobileExistsAsync(
-                lead.MobileNumber.Trim()))
+                lead.MobileNumber!.Trim()))
             {
-                throw new ArgumentException(
+                throw new InvalidOperationException(
                     "A lead with this mobile number already exists.");
             }
 
             var entity = new TblLead
             {
-                CandidateName = lead.CandidateName.Trim(),
+                CandidateName = lead.CandidateName!.Trim(),
                 EmailAddress = lead.EmailAddress.Trim(),
                 MobileNumber = lead.MobileNumber.Trim(),
-                TrainingType = lead.TrainingType.Trim(),
+                TrainingType = lead.TrainingType?.Trim(),
                 Description = lead.Description?.Trim(),
                 Status = lead.Status?.Trim(),
                 LeadDate = lead.LeadDate,
                 SourceId = lead.SourceId
             };
 
-            var leadId =
-                await _leadRepository.InsertAsync(entity);
+            var leadId = await _leadRepository.InsertAsync(entity);
 
             _logger.LogInformation(
-                "Lead created successfully. LeadId: {LeadId}, SourceId: {SourceId}",
-                leadId,
-                lead.SourceId);
+                "Lead created successfully. LeadId: {LeadId}",
+                leadId);
 
             return leadId;
         }
+
 
         // =====================================================
         // UPDATE
         // =====================================================
 
-        public async Task<bool> UpdateAsync(LeadDto lead)
+
+        public async Task<bool> UpdateAsync(UpdateLeadDto lead)
         {
             _logger.LogInformation(
                 "Updating lead. LeadId: {LeadId}, SourceId: {SourceId}",
                 lead.LeadId,
                 lead.SourceId);
 
-            if (lead.LeadId <= 0)
-                throw new ArgumentException(
-                    "Invalid lead ID.");
-
-            if (string.IsNullOrWhiteSpace(lead.CandidateName))
-                throw new ArgumentException(
-                    "Candidate name is required.");
-
-            if (lead.CandidateName.Length > 100)
-                throw new ArgumentException(
-                    "Candidate name cannot exceed 100 characters.");
-
-            if (string.IsNullOrWhiteSpace(lead.EmailAddress))
-                throw new ArgumentException(
-                    "Email address is required.");
-
-            if (!IsValidEmail(lead.EmailAddress))
-                throw new ArgumentException(
-                    "Please enter a valid email address.");
-
-            if (string.IsNullOrWhiteSpace(lead.MobileNumber))
-                throw new ArgumentException(
-                    "Mobile number is required.");
-
-            if (!IsValidMobile(lead.MobileNumber))
-                throw new ArgumentException(
-                    "Mobile number must contain exactly 10 digits.");
-
-            if (string.IsNullOrWhiteSpace(lead.TrainingType))
-                throw new ArgumentException(
-                    "Training type is required.");
-
-            if (lead.TrainingType.Length > 20)
-                throw new ArgumentException(
-                    "Training type cannot exceed 20 characters.");
-
-            if (!string.IsNullOrWhiteSpace(lead.Status) &&
-                lead.Status.Length > 20)
-            {
-                throw new ArgumentException(
-                    "Status cannot exceed 20 characters.");
-            }
-
-            if (lead.SourceId.HasValue &&
-                lead.SourceId <= 0)
-            {
-                throw new ArgumentException(
-                    "SourceId must be greater than 0.");
-            }
-
             if (await _leadRepository.EmailExistsAsync(
-                lead.EmailAddress.Trim(),
+                lead.EmailAddress!.Trim(),
                 lead.LeadId))
             {
-                throw new ArgumentException(
+                throw new InvalidOperationException(
                     "Another lead with this email address already exists.");
             }
 
             if (await _leadRepository.MobileExistsAsync(
-                lead.MobileNumber.Trim(),
+                lead.MobileNumber!.Trim(),
                 lead.LeadId))
             {
-                throw new ArgumentException(
+                throw new InvalidOperationException(
                     "Another lead with this mobile number already exists.");
             }
 
             var entity = new TblLead
             {
                 LeadId = lead.LeadId,
-                CandidateName = lead.CandidateName.Trim(),
+                CandidateName = lead.CandidateName!.Trim(),
                 EmailAddress = lead.EmailAddress.Trim(),
                 MobileNumber = lead.MobileNumber.Trim(),
-                TrainingType = lead.TrainingType.Trim(),
+                TrainingType = lead.TrainingType?.Trim(),
                 Description = lead.Description?.Trim(),
                 Status = lead.Status?.Trim(),
                 LeadDate = lead.LeadDate,
                 SourceId = lead.SourceId
             };
 
-            var result =
-                await _leadRepository.UpdateAsync(entity);
+            var result = await _leadRepository.UpdateAsync(entity);
 
             if (result)
             {
@@ -215,15 +119,10 @@ namespace LeadManagement.Application.Services.Lead
                     "Lead updated successfully. LeadId: {LeadId}",
                     lead.LeadId);
             }
-            else
-            {
-                _logger.LogWarning(
-                    "Lead update failed or lead not found. LeadId: {LeadId}",
-                    lead.LeadId);
-            }
 
             return result;
         }
+
 
         // =====================================================
         // DELETE

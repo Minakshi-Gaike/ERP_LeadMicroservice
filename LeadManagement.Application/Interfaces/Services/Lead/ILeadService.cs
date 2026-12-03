@@ -1,12 +1,13 @@
-﻿using LeadManagement.Application.DTOs.Lead;
+﻿
+using LeadManagement.Application.DTOs.Lead;
 
 namespace LeadManagement.Application.Interfaces.Services.Lead
 {
     public interface ILeadService
     {
-        Task<int> CreateAsync(LeadDto lead);
+        Task<int> CreateAsync(CreateLeadDto lead);
 
-        Task<bool> UpdateAsync(LeadDto lead);
+        Task<bool> UpdateAsync(UpdateLeadDto lead);
 
         Task<bool> DeleteAsync(int leadId);
 

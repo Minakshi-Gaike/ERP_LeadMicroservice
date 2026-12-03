@@ -151,7 +151,7 @@ namespace LeadManagement.Infrastructure.Repositories.LeadSource
                 FROM erpsystem.tbllead_sources
                 WHERE LOWER(LTRIM(RTRIM(source_name))) =
                       LOWER(LTRIM(RTRIM(@SourceName)))
-                  AND ISNULL(flag, 0) = 1
+                  AND ISNULL(flag, 0) = 0
                   AND (@SourceId IS NULL OR source_id <> @SourceId);";
 
             var count = await connection.ExecuteScalarAsync<int>(

@@ -24,9 +24,15 @@ using LeadManagement.Infrastructure.Services;
 using Microsoft.AspNetCore.Mvc;
 using Serilog;
 
+
+
+
 var builder = WebApplication.CreateBuilder(args);
 
+// =====================================================
 // SERILOG CONFIGURATION
+// =====================================================
+
 Log.Logger = new LoggerConfiguration()
     .ReadFrom.Configuration(builder.Configuration)
     .Enrich.FromLogContext()
@@ -38,7 +44,10 @@ Log.Logger = new LoggerConfiguration()
 
 builder.Host.UseSerilog();
 
+// =====================================================
 // CORS CONFIGURATION
+// =====================================================
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAll", policy =>
@@ -50,7 +59,10 @@ builder.Services.AddCors(options =>
     });
 });
 
-// CONTROLLERS AND VALIDATION RESPONSE
+// =====================================================
+// CONTROLLERS AND MODEL VALIDATION
+// =====================================================
+
 builder.Services
     .AddControllers()
     .ConfigureApiBehaviorOptions(options =>
@@ -81,11 +93,17 @@ builder.Services
         };
     });
 
+// =====================================================
 // SWAGGER
+// =====================================================
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+// =====================================================
 // REPOSITORY REGISTRATION
+// =====================================================
+
 builder.Services.AddScoped<ILeadRepository, LeadRepository>();
 builder.Services.AddScoped<ITrainingCourseRepository, TrainingCourseRepository>();
 builder.Services.AddScoped<IEnquiryFollowupRepository, EnquiryFollowupRepository>();
@@ -95,7 +113,10 @@ builder.Services.AddScoped<IQualificationRepository, QualificationRepository>();
 builder.Services.AddScoped<ILeadSourceRepository, LeadSourceRepository>();
 builder.Services.AddScoped<ILeadImportRepository, LeadImportRepository>();
 
+// =====================================================
 // SERVICE REGISTRATION
+// =====================================================
+
 builder.Services.AddScoped<ILeadService, LeadService>();
 builder.Services.AddScoped<ITrainingCourseService, TrainingCourseService>();
 builder.Services.AddScoped<IEnquiryFollowupService, EnquiryFollowupService>();
@@ -105,27 +126,54 @@ builder.Services.AddScoped<IQualificationService, QualificationService>();
 builder.Services.AddScoped<ILeadSourceService, LeadSourceService>();
 builder.Services.AddScoped<ILeadImportService, LeadImportService>();
 
+// =====================================================
 // BUILD APPLICATION
+// =====================================================
+
 var app = builder.Build();
 
-// GLOBAL EXCEPTION MIDDLEWARE
+// =====================================================
+// GLOBAL EXCEPTION HANDLING
+// Keep this before other middleware
+// =====================================================
+
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 
+// =====================================================
 // SWAGGER
+// =====================================================
+
 app.UseSwagger();
 app.UseSwaggerUI();
 
-// HTTPS AND CORS
+// =====================================================
+// HTTPS
+// =====================================================
+
 app.UseHttpsRedirection();
+
+// =====================================================
+// ROUTING AND CORS
+// =====================================================
+
+app.UseRouting();
+
 app.UseCors("AllowAll");
 
+// =====================================================
 // CONTROLLERS
+// =====================================================
+
 app.MapControllers();
 
+// =====================================================
 // RUN APPLICATION
+// =====================================================
+
 try
 {
     Log.Information("LeadManagement API starting...");
+
     app.Run();
 }
 catch (Exception ex)

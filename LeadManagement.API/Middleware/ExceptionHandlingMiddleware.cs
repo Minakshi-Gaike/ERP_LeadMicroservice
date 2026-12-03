@@ -1,127 +1,176 @@
 ﻿
-using System.Net;
+using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Data.SqlClient;
 
-namespace LeadManagement.API.Middleware
+namespace LeadManagement.API.Middleware;
+
+public class ExceptionHandlingMiddleware
 {
-    public class ExceptionHandlingMiddleware
+    private readonly RequestDelegate _next;
+    private readonly ILogger<ExceptionHandlingMiddleware> _logger;
+
+    public ExceptionHandlingMiddleware(
+        RequestDelegate next,
+        ILogger<ExceptionHandlingMiddleware> logger)
     {
-        private readonly RequestDelegate _next;
-        private readonly ILogger<ExceptionHandlingMiddleware> _logger;
+        _next = next;
+        _logger = logger;
+    }
 
-        private static readonly JsonSerializerOptions JsonOptions =
-            new(JsonSerializerDefaults.Web);
-
-        public ExceptionHandlingMiddleware(
-            RequestDelegate next,
-            ILogger<ExceptionHandlingMiddleware> logger)
+    public async Task InvokeAsync(HttpContext context)
+    {
+        try
         {
-            _next = next;
-            _logger = logger;
+            await _next(context);
         }
-
-        public async Task InvokeAsync(HttpContext context)
+        catch (OperationCanceledException)
+            when (context.RequestAborted.IsCancellationRequested)
         {
-            try
-            {
-                await _next(context);
-            }
-            catch (OperationCanceledException)
-                when (context.RequestAborted.IsCancellationRequested)
-            {
-                _logger.LogInformation(
-                    "Request cancelled. Path: {Path}",
-                    context.Request.Path);
-            }
-            catch (BadHttpRequestException ex)
-            {
-                _logger.LogWarning(ex, "Invalid HTTP request.");
-
-                await HandleExceptionAsync(
-                    context, HttpStatusCode.BadRequest,
-                    "Invalid HTTP request.");
-            }
-            catch (ArgumentException ex)
-            {
-                _logger.LogWarning(ex, "Invalid request data.");
-
-                await HandleExceptionAsync(
-                    context, HttpStatusCode.BadRequest, ex.Message);
-            }
-            catch (SqlException ex) when (
-                ex.Number == 2601 || ex.Number == 2627)
-            {
-                _logger.LogWarning(ex, "Duplicate database record.");
-
-                await HandleExceptionAsync(
-                    context, HttpStatusCode.Conflict,
-                    "A record with the same unique value already exists.");
-            }
-            catch (SqlException ex) when (ex.Number == 50000)
-            {
-                _logger.LogWarning(ex, "SQL business validation error.");
-
-                var message = ex.Message;
-
-                var statusCode =
-                    message.Contains("already exists",
-                        StringComparison.OrdinalIgnoreCase)
-                        ? HttpStatusCode.Conflict
-                    : message.Contains("not found",
-                        StringComparison.OrdinalIgnoreCase)
-                        ? HttpStatusCode.NotFound
-                    : HttpStatusCode.BadRequest;
-
-                await HandleExceptionAsync(
-                    context, statusCode, message);
-            }
-            catch (KeyNotFoundException ex)
-            {
-                _logger.LogWarning(ex, "Resource not found.");
-
-                await HandleExceptionAsync(
-                    context, HttpStatusCode.NotFound, ex.Message);
-            }
-            catch (InvalidOperationException ex)
-            {
-                _logger.LogWarning(ex, "Business operation conflict.");
-
-                await HandleExceptionAsync(
-                    context, HttpStatusCode.Conflict, ex.Message);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Unhandled exception.");
-
-                await HandleExceptionAsync(
-                    context,
-                    HttpStatusCode.InternalServerError,
-                    "An unexpected error occurred. Please try again later.");
-            }
+            // Client disconnected or cancelled the request.
+            _logger.LogInformation(
+                "Request cancelled by client. TraceId: {TraceId}",
+                context.TraceIdentifier);
         }
-
-        private static async Task HandleExceptionAsync(
-            HttpContext context,
-            HttpStatusCode statusCode,
-            string message)
+        catch (Exception exception)
         {
+            _logger.LogError(
+                exception,
+                "Unhandled exception. TraceId: {TraceId}",
+                context.TraceIdentifier);
+
             if (context.Response.HasStarted)
-                return;
+            {
+                throw;
+            }
+
+            var (statusCode, message) = GetErrorDetails(exception);
 
             context.Response.Clear();
-            context.Response.StatusCode = (int)statusCode;
+            context.Response.StatusCode = statusCode;
             context.Response.ContentType = "application/json";
 
             var response = new
             {
-                statusCode = (int)statusCode,
+                statusCode,
                 message,
                 traceId = context.TraceIdentifier
             };
 
-            await context.Response.WriteAsync(
-                JsonSerializer.Serialize(response, JsonOptions));
+            await context.Response.WriteAsJsonAsync(response);
         }
+    }
+
+    private static (int StatusCode, string Message) GetErrorDetails(
+        Exception exception)
+    {
+        switch (exception)
+        {
+            // 400 - Bad Request
+            case BadHttpRequestException:
+                return (400, "Invalid request.");
+
+            case ValidationException:
+                return (400, exception.Message);
+
+            case ArgumentException:
+                return (400, exception.Message);
+
+            case JsonException:
+                return (400, "Invalid JSON request body.");
+
+            case FormatException:
+                return (400, "Invalid request format.");
+
+            // 401 - Unauthorized
+            // Normally handled by Authentication middleware.
+            // Do not map every exception to 401.
+
+            // 403 - Forbidden
+            case UnauthorizedAccessException:
+                return (403, "You are not authorized to perform this action.");
+
+            // 404 - Not Found
+            case KeyNotFoundException:
+                return (404, exception.Message);
+
+            // 409 - Conflict
+            case InvalidOperationException:
+                if (exception.Message.Contains(
+                    "already exists",
+                    StringComparison.OrdinalIgnoreCase) ||
+                    exception.Message.Contains(
+                    "duplicate",
+                    StringComparison.OrdinalIgnoreCase))
+                {
+                    return (409, exception.Message);
+                }
+
+                return (500, "An unexpected error occurred.");
+
+            // SQL Server exceptions
+            case SqlException sqlException:
+                return GetSqlErrorDetails(sqlException);
+
+            // 504 - Gateway Timeout
+            case TimeoutException:
+                return (504, "The operation timed out.");
+
+            default:
+                return (500, "An unexpected server error occurred.");
+        }
+    }
+
+    private static (int StatusCode, string Message) GetSqlErrorDetails(
+        SqlException exception)
+    {
+        // Unique constraint / unique index violation
+        if (exception.Number == 2601 ||
+            exception.Number == 2627)
+        {
+            return (409, "Duplicate record already exists.");
+        }
+
+        // Foreign key constraint violation
+        if (exception.Number == 547)
+        {
+            return (409, "The requested operation conflicts with existing data.");
+        }
+
+        // SQL command timeout
+        if (exception.Number == -2)
+        {
+            return (504, "Database operation timed out.");
+        }
+
+        // Stored procedure custom error: THROW / RAISERROR
+        if (exception.Number == 50000)
+        {
+            string sqlMessage = exception.Message;
+
+            if (sqlMessage.Contains(
+                "already exists",
+                StringComparison.OrdinalIgnoreCase) ||
+                sqlMessage.Contains(
+                "duplicate",
+                StringComparison.OrdinalIgnoreCase))
+            {
+                return (409, sqlMessage);
+            }
+
+            if (sqlMessage.Contains(
+                "not found",
+                StringComparison.OrdinalIgnoreCase))
+            {
+                return (404, sqlMessage);
+            }
+
+            // Other business-rule errors raised by stored procedure
+            return (400, sqlMessage);
+        }
+
+        // Unknown SQL errors should remain server errors.
+        return (500, "A database error occurred.");
     }
 }

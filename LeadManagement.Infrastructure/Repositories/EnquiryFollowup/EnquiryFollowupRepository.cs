@@ -4,6 +4,7 @@ using LeadManagement.Application.Interfaces.Repositories.EnquiryFollowup;
 using LeadManagement.Domain.Entities.EnquiryFollowup;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Threading.Tasks;
@@ -14,6 +15,9 @@ namespace LeadManagement.Infrastructure.Repositories.EnquiryFollowup
     {
         private readonly IConfiguration _configuration;
 
+        private const string StoredProcedure =
+            "erpsystem.sp_tblenquiry_followups";
+
         public EnquiryFollowupRepository(IConfiguration configuration)
         {
             _configuration = configuration;
@@ -23,8 +27,16 @@ namespace LeadManagement.Infrastructure.Repositories.EnquiryFollowup
 
         private SqlConnection CreateConnection()
         {
-            return new SqlConnection(
-                _configuration.GetConnectionString("DefaultConnection"));
+            var connectionString =
+                _configuration.GetConnectionString("DefaultConnection");
+
+            if (string.IsNullOrWhiteSpace(connectionString))
+            {
+                throw new InvalidOperationException(
+                    "DefaultConnection connection string is missing.");
+            }
+
+            return new SqlConnection(connectionString);
         }
 
         // =====================================================
@@ -47,11 +59,11 @@ namespace LeadManagement.Infrastructure.Repositories.EnquiryFollowup
             parameters.Add("@next_followup_date", followup.NextFollowupDate);
 
             var result = await connection.QuerySingleAsync<dynamic>(
-                "erpsystem.sp_tblenquiry_followups",
+                StoredProcedure,
                 parameters,
                 commandType: CommandType.StoredProcedure);
 
-            return (int)result.followup_id;
+            return Convert.ToInt32((object)result.followup_id);
         }
 
         // =====================================================
@@ -74,12 +86,12 @@ namespace LeadManagement.Infrastructure.Repositories.EnquiryFollowup
             parameters.Add("@status", followup.Status);
             parameters.Add("@next_followup_date", followup.NextFollowupDate);
 
-            await connection.QueryFirstOrDefaultAsync(
-                "erpsystem.sp_tblenquiry_followups",
+            var result = await connection.QueryFirstOrDefaultAsync<dynamic>(
+                StoredProcedure,
                 parameters,
                 commandType: CommandType.StoredProcedure);
 
-            return true;
+            return result != null;
         }
 
         // =====================================================
@@ -95,12 +107,12 @@ namespace LeadManagement.Infrastructure.Repositories.EnquiryFollowup
             parameters.Add("@Action", "DELETE");
             parameters.Add("@followup_id", followupId);
 
-            await connection.QueryFirstOrDefaultAsync(
-                "erpsystem.sp_tblenquiry_followups",
+            var result = await connection.QueryFirstOrDefaultAsync<dynamic>(
+                StoredProcedure,
                 parameters,
                 commandType: CommandType.StoredProcedure);
 
-            return true;
+            return result != null;
         }
 
         // =====================================================
@@ -116,20 +128,19 @@ namespace LeadManagement.Infrastructure.Repositories.EnquiryFollowup
             parameters.Add("@Action", "RESTORE");
             parameters.Add("@followup_id", followupId);
 
-            await connection.QueryFirstOrDefaultAsync(
-                "erpsystem.sp_tblenquiry_followups",
+            var result = await connection.QueryFirstOrDefaultAsync<dynamic>(
+                StoredProcedure,
                 parameters,
                 commandType: CommandType.StoredProcedure);
 
-            return true;
+            return result != null;
         }
 
         // =====================================================
         // GET BY ID
         // =====================================================
 
-        public async Task<TblEnquiryFollowup?> GetByIdAsync(
-            int followupId)
+        public async Task<TblEnquiryFollowup?> GetByIdAsync(int followupId)
         {
             using var connection = CreateConnection();
 
@@ -139,7 +150,7 @@ namespace LeadManagement.Infrastructure.Repositories.EnquiryFollowup
             parameters.Add("@followup_id", followupId);
 
             return await connection.QueryFirstOrDefaultAsync<TblEnquiryFollowup>(
-                "erpsystem.sp_tblenquiry_followups",
+                StoredProcedure,
                 parameters,
                 commandType: CommandType.StoredProcedure);
         }
@@ -157,7 +168,7 @@ namespace LeadManagement.Infrastructure.Repositories.EnquiryFollowup
             parameters.Add("@Action", "GETALL");
 
             return await connection.QueryAsync<TblEnquiryFollowup>(
-                "erpsystem.sp_tblenquiry_followups",
+                StoredProcedure,
                 parameters,
                 commandType: CommandType.StoredProcedure);
         }
@@ -177,10 +188,9 @@ namespace LeadManagement.Infrastructure.Repositories.EnquiryFollowup
             parameters.Add("@enquiry_id", enquiryId);
 
             return await connection.QueryAsync<TblEnquiryFollowup>(
-                "erpsystem.sp_tblenquiry_followups",
+                StoredProcedure,
                 parameters,
                 commandType: CommandType.StoredProcedure);
         }
     }
 }
-

@@ -1,146 +1,177 @@
-﻿using LeadManagement.Application.DTOs.LeadSource;
+﻿
+using LeadManagement.Application.DTOs.LeadSource;
 using LeadManagement.Application.Interfaces.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LeadManagement.API.Controllers
 {
-    [ApiController]
     [Route("api/[controller]")]
+    [ApiController]
     public class LeadSourceController : ControllerBase
     {
-        private readonly ILeadSourceService _service;
+        private readonly ILeadSourceService _leadSourceService;
 
-        public LeadSourceController(ILeadSourceService service)
+        public LeadSourceController(
+            ILeadSourceService leadSourceService)
         {
-            _service = service;
+            _leadSourceService = leadSourceService;
         }
 
-        // =====================================================
-        // CREATE
-        // POST: api/LeadSource
-        // =====================================================
-
-        [HttpPost]
-        public async Task<IActionResult> Create(
-            [FromBody] LeadSourceDto source)
+        // GET ALL
+        [HttpGet("GetAll")]
+        public async Task<IActionResult> GetAll()
         {
-            var sourceId = await _service.CreateAsync(source);
+            var sources = await _leadSourceService.GetAllAsync();
 
             return Ok(new
             {
-                message = "Lead source created successfully.",
-                sourceId = sourceId
+                statusCode = 200,
+                message = "Lead sources retrieved successfully.",
+                data = sources
             });
         }
 
-        // =====================================================
-        // UPDATE
-        // PUT: api/LeadSource/{sourceId}
-        // =====================================================
-
-        [HttpPut("{sourceId}")]
-        public async Task<IActionResult> Update(
-            int sourceId,
-            [FromBody] LeadSourceDto source)
-        {
-            source.SourceId = sourceId;
-
-            var result = await _service.UpdateAsync(source);
-
-            if (!result)
-            {
-                return NotFound(new
-                {
-                    message = "Lead source not found."
-                });
-            }
-
-            return Ok(new
-            {
-                message = "Lead source updated successfully."
-            });
-        }
-
-        // =====================================================
-        // DELETE
-        // DELETE: api/LeadSource/{sourceId}
-        // =====================================================
-
-        [HttpDelete("{sourceId}")]
-        public async Task<IActionResult> Delete(int sourceId)
-        {
-            var result = await _service.DeleteAsync(sourceId);
-
-            if (!result)
-            {
-                return NotFound(new
-                {
-                    message = "Lead source not found."
-                });
-            }
-
-            return Ok(new
-            {
-                message = "Lead source deleted successfully."
-            });
-        }
-
-        // =====================================================
-        // RESTORE
-        // PUT: api/LeadSource/restore/{sourceId}
-        // =====================================================
-
-        [HttpPut("restore/{sourceId}")]
-        public async Task<IActionResult> Restore(int sourceId)
-        {
-            var result = await _service.RestoreAsync(sourceId);
-
-            if (!result)
-            {
-                return NotFound(new
-                {
-                    message = "Lead source not found or already active."
-                });
-            }
-
-            return Ok(new
-            {
-                message = "Lead source restored successfully."
-            });
-        }
-
-        // =====================================================
         // GET BY ID
-        // GET: api/LeadSource/{sourceId}
-        // =====================================================
-
-        [HttpGet("{sourceId}")]
+        [HttpGet("GetById/{sourceId:int}")]
         public async Task<IActionResult> GetById(int sourceId)
         {
-            var source = await _service.GetByIdAsync(sourceId);
+            if (sourceId <= 0)
+            {
+                return BadRequest(new
+                {
+                    statusCode = 400,
+                    message = "Invalid source ID."
+                });
+            }
+
+            var source = await _leadSourceService.GetByIdAsync(sourceId);
 
             if (source == null)
             {
                 return NotFound(new
                 {
+                    statusCode = 404,
                     message = "Lead source not found."
                 });
             }
 
-            return Ok(source);
+            return Ok(new
+            {
+                statusCode = 200,
+                message = "Lead source retrieved successfully.",
+                data = source
+            });
         }
 
-        // =====================================================
-        // GET ALL
-        // GET: api/LeadSource
-        // =====================================================
-
-        [HttpGet]
-        public async Task<IActionResult> GetAll()
+        // CREATE
+        [HttpPost("Create")]
+        public async Task<IActionResult> Create(
+            [FromBody] CreateLeadSourceDto source)
         {
-            var sources = await _service.GetAllAsync();
+            var sourceId = await _leadSourceService.CreateAsync(source);
 
-            return Ok(sources);
+            return StatusCode(201, new
+            {
+                statusCode = 201,
+                message = "Lead source created successfully.",
+                sourceId = sourceId
+            });
+        }
+
+        // UPDATE
+        [HttpPut("Update/{sourceId:int}")]
+        public async Task<IActionResult> Update(
+            int sourceId,
+            [FromBody] UpdateLeadSourceDto source)
+        {
+            if (sourceId <= 0)
+            {
+                return BadRequest(new
+                {
+                    statusCode = 400,
+                    message = "Invalid source ID."
+                });
+            }
+
+            var result = await _leadSourceService.UpdateAsync(
+                sourceId, source);
+
+            if (!result)
+            {
+                return NotFound(new
+                {
+                    statusCode = 404,
+                    message = "Lead source not found."
+                });
+            }
+
+            return Ok(new
+            {
+                statusCode = 200,
+                message = "Lead source updated successfully."
+            });
+        }
+
+        // DELETE
+        [HttpDelete("Delete/{sourceId:int}")]
+        public async Task<IActionResult> Delete(int sourceId)
+        {
+            if (sourceId <= 0)
+            {
+                return BadRequest(new
+                {
+                    statusCode = 400,
+                    message = "Invalid source ID."
+                });
+            }
+
+            var result = await _leadSourceService.DeleteAsync(sourceId);
+
+            if (!result)
+            {
+                return NotFound(new
+                {
+                    statusCode = 404,
+                    message = "Lead source not found."
+                });
+            }
+
+            return Ok(new
+            {
+                statusCode = 200,
+                message = "Lead source deleted successfully."
+            });
+        }
+
+        // RESTORE
+        [HttpPut("Restore/{sourceId:int}")]
+        public async Task<IActionResult> Restore(int sourceId)
+        {
+            if (sourceId <= 0)
+            {
+                return BadRequest(new
+                {
+                    statusCode = 400,
+                    message = "Invalid source ID."
+                });
+            }
+
+            var result = await _leadSourceService.RestoreAsync(sourceId);
+
+            if (!result)
+            {
+                return NotFound(new
+                {
+                    statusCode = 404,
+                    message = "Lead source not found."
+                });
+            }
+
+            return Ok(new
+            {
+                statusCode = 200,
+                message = "Lead source restored successfully."
+            });
         }
     }
 }

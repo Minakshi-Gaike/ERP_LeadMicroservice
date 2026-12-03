@@ -1,4 +1,5 @@
-﻿using LeadManagement.Application.DTOs.Lead;
+﻿
+using LeadManagement.Application.DTOs.Lead;
 using LeadManagement.Application.Interfaces.Services.Lead;
 using Microsoft.AspNetCore.Mvc;
 
@@ -16,6 +17,7 @@ namespace LeadManagement.API.Controllers.Lead
             _leadService = leadService;
         }
 
+        // GET: api/Lead
         [HttpGet]
         public async Task<IActionResult> GetAll()
         {
@@ -24,50 +26,87 @@ namespace LeadManagement.API.Controllers.Lead
             return Ok(leads);
         }
 
+        // GET: api/Lead/5
         [HttpGet("{id:int}")]
         public async Task<IActionResult> GetById(int id)
         {
+            if (id <= 0)
+            {
+                return BadRequest(new
+                {
+                    statusCode = 400,
+                    message = "Invalid Lead ID."
+                });
+            }
+
             var lead = await _leadService.GetByIdAsync(id);
 
             if (lead == null)
-                return NotFound();
+            {
+                return NotFound(new
+                {
+                    statusCode = 404,
+                    message = "Lead not found."
+                });
+            }
 
             return Ok(lead);
         }
 
+        // GET: api/Lead/source/1
         [HttpGet("source/{sourceId:int}")]
-        public async Task<IActionResult> GetBySourceId(
-            int sourceId)
+        public async Task<IActionResult> GetBySourceId(int sourceId)
         {
-            var leads =
-                await _leadService.GetBySourceIdAsync(sourceId);
+            if (sourceId <= 0)
+            {
+                return BadRequest(new
+                {
+                    statusCode = 400,
+                    message = "Invalid Source ID."
+                });
+            }
+
+            var leads = await _leadService.GetBySourceIdAsync(sourceId);
 
             return Ok(leads);
         }
 
+        // POST: api/Lead/Create
         [HttpPost("Create")]
         public async Task<IActionResult> Create(
-            [FromBody] LeadDto lead)
+            [FromBody] CreateLeadDto lead)
         {
-            var leadId =
-                await _leadService.CreateAsync(lead);
+            var leadId = await _leadService.CreateAsync(lead);
 
-            return Ok(new
-            {
-                message = "Lead Created Successfully",
-                leadId = leadId
-            });
+            return CreatedAtAction(
+                nameof(GetById),
+                new { id = leadId },
+                new
+                {
+                    statusCode = 201,
+                    message = "Lead created successfully.",
+                    leadId = leadId
+                });
         }
 
+        // PUT: api/Lead/Update/5
         [HttpPut("Update/{id:int}")]
         public async Task<IActionResult> Update(
             int id,
-            [FromBody] LeadDto lead)
+            [FromBody] UpdateLeadDto lead)
         {
+            if (id <= 0)
+            {
+                return BadRequest(new
+                {
+                    statusCode = 400,
+                    message = "Invalid Lead ID."
+                });
+            }
+
             lead.LeadId = id;
 
-            var result =
-                await _leadService.UpdateAsync(lead);
+            var result = await _leadService.UpdateAsync(lead);
 
             if (!result)
             {
@@ -81,15 +120,24 @@ namespace LeadManagement.API.Controllers.Lead
             return Ok(new
             {
                 statusCode = 200,
-                message = "Lead Updated Successfully"
+                message = "Lead updated successfully."
             });
         }
 
+        // DELETE: api/Lead/Delete/5
         [HttpDelete("Delete/{id:int}")]
         public async Task<IActionResult> Delete(int id)
         {
-            var result =
-                await _leadService.DeleteAsync(id);
+            if (id <= 0)
+            {
+                return BadRequest(new
+                {
+                    statusCode = 400,
+                    message = "Invalid Lead ID."
+                });
+            }
+
+            var result = await _leadService.DeleteAsync(id);
 
             if (!result)
             {
@@ -103,15 +151,24 @@ namespace LeadManagement.API.Controllers.Lead
             return Ok(new
             {
                 statusCode = 200,
-                message = "Lead Deleted Successfully"
+                message = "Lead deleted successfully."
             });
         }
 
+        // PUT: api/Lead/restore/5
         [HttpPut("restore/{id:int}")]
         public async Task<IActionResult> Restore(int id)
         {
-            var result =
-                await _leadService.RestoreAsync(id);
+            if (id <= 0)
+            {
+                return BadRequest(new
+                {
+                    statusCode = 400,
+                    message = "Invalid Lead ID."
+                });
+            }
+
+            var result = await _leadService.RestoreAsync(id);
 
             if (!result)
             {
@@ -125,7 +182,7 @@ namespace LeadManagement.API.Controllers.Lead
             return Ok(new
             {
                 statusCode = 200,
-                message = "Lead Restored Successfully"
+                message = "Lead restored successfully."
             });
         }
     }

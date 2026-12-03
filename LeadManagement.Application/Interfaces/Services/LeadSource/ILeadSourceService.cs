@@ -4,9 +4,9 @@ namespace LeadManagement.Application.Interfaces.Services
 {
     public interface ILeadSourceService
     {
-        Task<int> CreateAsync(LeadSourceDto source);
+        Task<int> CreateAsync(CreateLeadSourceDto source);
 
-        Task<bool> UpdateAsync(LeadSourceDto source);
+        Task<bool> UpdateAsync(int sourceId, UpdateLeadSourceDto source);
 
         Task<bool> DeleteAsync(int sourceId);
 

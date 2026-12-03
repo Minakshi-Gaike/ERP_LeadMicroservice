@@ -1,5 +1,7 @@
-﻿using System.Net;
+﻿
+using System.Net;
 using System.Text.Json;
+using Microsoft.Data.SqlClient;
 
 namespace LeadManagement.API.Middleware
 {
@@ -28,105 +30,74 @@ namespace LeadManagement.API.Middleware
             catch (OperationCanceledException)
                 when (context.RequestAborted.IsCancellationRequested)
             {
-                // Client disconnected. Do not generate another response.
                 _logger.LogInformation(
-                    "Request was cancelled by the client. Path: {Path}",
+                    "Request cancelled. Path: {Path}",
                     context.Request.Path);
             }
             catch (BadHttpRequestException ex)
             {
-                _logger.LogWarning(
-                    ex,
-                    "Invalid HTTP request. Path: {Path}",
-                    context.Request.Path);
+                _logger.LogWarning(ex, "Invalid HTTP request.");
 
                 await HandleExceptionAsync(
-                    context,
-                    HttpStatusCode.BadRequest,
+                    context, HttpStatusCode.BadRequest,
                     "Invalid HTTP request.");
             }
             catch (ArgumentException ex)
             {
-                _logger.LogWarning(
-                    ex,
-                    "Invalid request data. Path: {Path}",
-                    context.Request.Path);
+                _logger.LogWarning(ex, "Invalid request data.");
 
                 await HandleExceptionAsync(
-                    context,
-                    HttpStatusCode.BadRequest,
-                    ex.Message);
+                    context, HttpStatusCode.BadRequest, ex.Message);
             }
             catch (SqlException ex) when (
                 ex.Number == 2601 || ex.Number == 2627)
             {
-                _logger.LogWarning(
-                    ex,
-                    "Duplicate database record. Path: {Path}",
-                    context.Request.Path);
+                _logger.LogWarning(ex, "Duplicate database record.");
 
-<<<<<<< Updated upstream
-            // =====================================================
-            // 404 - NOT FOUND
-            // =====================================================
-=======
                 await HandleExceptionAsync(
-                    context,
-                    HttpStatusCode.Conflict,
+                    context, HttpStatusCode.Conflict,
                     "A record with the same unique value already exists.");
             }
             catch (SqlException ex) when (ex.Number == 50000)
             {
-                _logger.LogWarning(
-                    ex,
-                    "SQL business validation error. Path: {Path}",
-                    context.Request.Path);
+                _logger.LogWarning(ex, "SQL business validation error.");
+
+                var message = ex.Message;
+
+                var statusCode =
+                    message.Contains("already exists",
+                        StringComparison.OrdinalIgnoreCase)
+                        ? HttpStatusCode.Conflict
+                    : message.Contains("not found",
+                        StringComparison.OrdinalIgnoreCase)
+                        ? HttpStatusCode.NotFound
+                    : HttpStatusCode.BadRequest;
 
                 await HandleExceptionAsync(
-                    context,
-                    HttpStatusCode.BadRequest,
-                    "The requested operation could not be completed.");
+                    context, statusCode, message);
             }
->>>>>>> Stashed changes
             catch (KeyNotFoundException ex)
             {
-                _logger.LogWarning(
-                    ex,
-                    "Requested resource not found. Path: {Path}",
-                    context.Request.Path);
+                _logger.LogWarning(ex, "Resource not found.");
 
                 await HandleExceptionAsync(
-                    context,
-                    HttpStatusCode.NotFound,
-                    ex.Message);
+                    context, HttpStatusCode.NotFound, ex.Message);
             }
             catch (InvalidOperationException ex)
             {
-                _logger.LogWarning(
-                    ex,
-                    "Business operation conflict. Path: {Path}",
-                    context.Request.Path);
+                _logger.LogWarning(ex, "Business operation conflict.");
 
                 await HandleExceptionAsync(
-                    context,
-                    HttpStatusCode.Conflict,
-                    ex.Message);
+                    context, HttpStatusCode.Conflict, ex.Message);
             }
             catch (Exception ex)
             {
-                _logger.LogError(
-                    ex,
-                    "Unhandled exception. Path: {Path}",
-                    context.Request.Path);
+                _logger.LogError(ex, "Unhandled exception.");
 
                 await HandleExceptionAsync(
                     context,
                     HttpStatusCode.InternalServerError,
-<<<<<<< Updated upstream
-                    ex.Message);
-=======
                     "An unexpected error occurred. Please try again later.");
->>>>>>> Stashed changes
             }
         }
 
@@ -135,23 +106,12 @@ namespace LeadManagement.API.Middleware
             HttpStatusCode statusCode,
             string message)
         {
-<<<<<<< Updated upstream
-            context.Response.ContentType =
-                "application/json";
-
-            context.Response.StatusCode =
-                (int)statusCode;
-=======
             if (context.Response.HasStarted)
-            {
-                throw new InvalidOperationException(
-                    "The response has already started.");
-            }
+                return;
 
             context.Response.Clear();
             context.Response.StatusCode = (int)statusCode;
             context.Response.ContentType = "application/json";
->>>>>>> Stashed changes
 
             var response = new
             {

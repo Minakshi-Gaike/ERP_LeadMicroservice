@@ -1,4 +1,6 @@
-﻿using System;
+﻿
+using System;
+using System.ComponentModel.DataAnnotations;
 
 namespace LeadManagement.Application.DTOs.Enquiry
 {
@@ -10,12 +12,9 @@ namespace LeadManagement.Application.DTOs.Enquiry
 
         public DateTime? EnquiryDate { get; set; }
 
-<<<<<<< Updated upstream
-=======
         [Required(ErrorMessage = "Candidate name is required.")]
         [StringLength(100, MinimumLength = 2,
             ErrorMessage = "Candidate name must be between 2 and 100 characters.")]
->>>>>>> Stashed changes
         public string? CandidateName { get; set; }
 
         [StringLength(20, ErrorMessage = "Gender cannot exceed 20 characters.")]
@@ -34,12 +33,12 @@ namespace LeadManagement.Application.DTOs.Enquiry
 
         public DateTime? BirthDate { get; set; }
 
-         public int? QualificationID { get; set; }
+        public int? QualificationID { get; set; }
 
         [StringLength(100, ErrorMessage = "Qualification cannot exceed 100 characters.")]
         public string? Qualification { get; set; }
 
-         public int? SourceId { get; set; }
+        public int? SourceId { get; set; }
 
         [StringLength(100, ErrorMessage = "Lead source cannot exceed 100 characters.")]
         public string? LeadSources { get; set; }
@@ -56,6 +55,6 @@ namespace LeadManagement.Application.DTOs.Enquiry
         public int? BranchId { get; set; }
 
         //[StringLength(100, ErrorMessage = "Branch name cannot exceed 100 characters.")]
-      //  public string? BranchName { get; set; }
+        //public string? BranchName { get; set; }
     }
 }

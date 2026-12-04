@@ -23,7 +23,7 @@ namespace LeadManagement.API.Controllers.EnquiryFollowup
         // GET: api/EnquiryFollowup
         // =====================================================
 
-        [HttpGet]
+        [HttpGet("GetAll")]
         public async Task<IActionResult> GetAll()
         {
             var followups = await _followupService.GetAllAsync();
@@ -36,7 +36,7 @@ namespace LeadManagement.API.Controllers.EnquiryFollowup
         // GET: api/EnquiryFollowup/1
         // =====================================================
 
-        [HttpGet("{id:int}")]
+        [HttpGet("GetById{id:int}")]
         public async Task<IActionResult> GetById(int id)
         {
             if (id <= 0)
@@ -163,7 +163,7 @@ namespace LeadManagement.API.Controllers.EnquiryFollowup
         // GET: api/EnquiryFollowup/enquiry/1
         // =====================================================
 
-        [HttpGet("enquiry/{enquiryId:int}")]
+        [HttpGet("GetById/{enquiryId:int}")]
         public async Task<IActionResult> GetByEnquiryId(int enquiryId)
         {
             if (enquiryId <= 0)

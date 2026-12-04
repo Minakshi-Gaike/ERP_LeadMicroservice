@@ -1,4 +1,5 @@
-﻿using LeadManagement.Application.DTOs.Qualification;
+﻿
+using LeadManagement.Application.DTOs.Qualification;
 using LeadManagement.Application.Interfaces.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -10,85 +11,162 @@ namespace LeadManagement.API.Controllers
     {
         private readonly IQualificationService _service;
 
-        public QualificationController(
-            IQualificationService service)
+        public QualificationController(IQualificationService service)
         {
             _service = service;
         }
 
-        [HttpGet]
+        // GET: api/Qualification/GetAll
+        [HttpGet("GetAll")]
         public async Task<IActionResult> GetAll()
         {
             var qualifications = await _service.GetAllAsync();
 
-            return Ok(qualifications);
+            return Ok(new
+            {
+                statusCode = 200,
+                message = "Qualifications retrieved successfully.",
+                data = qualifications
+            });
         }
 
-        [HttpGet("{id:int}")]
-        public async Task<IActionResult> GetById(int id)
+        // GET: api/Qualification/GetById/1
+        [HttpGet("GetById/{qualificationId:int}")]
+        public async Task<IActionResult> GetById(int qualificationId)
         {
+            if (qualificationId <= 0)
+            {
+                return BadRequest(new
+                {
+                    statusCode = 400,
+                    message = "Invalid qualification ID."
+                });
+            }
+
             var qualification =
-                await _service.GetByIdAsync(id);
+                await _service.GetByIdAsync(qualificationId);
 
             if (qualification == null)
             {
                 return NotFound(new
                 {
+                    statusCode = 404,
                     message = "Qualification not found."
                 });
             }
 
-            return Ok(qualification);
+            return Ok(new
+            {
+                statusCode = 200,
+                message = "Qualification retrieved successfully.",
+                data = qualification
+            });
         }
 
+        // POST: api/Qualification/Create
         [HttpPost("Create")]
-        public async Task<IActionResult> Create(
-            [FromBody] QualificationDto qualification)
+        public async Task<IActionResult> Create([FromBody] CreateQualificationDto qualification)
         {
-            var qualificationId =
-                await _service.CreateAsync(qualification);
+            var qualificationId = await _service.CreateAsync(qualification);
 
-            return Ok(new
-            {
-                message = "Qualification Created Successfully",
-                qualificationId = qualificationId
-            });
+            return CreatedAtAction(nameof(GetById),
+                new { qualificationId },
+                new
+                {
+                    statusCode = 201,
+                    message = "Qualification created successfully.",
+                    qualificationId
+                });
         }
 
-        [HttpPut("Update/{id:int}")]
+        // PUT: api/Qualification/Update/1
+        [HttpPut("Update/{qualificationId:int}")]
         public async Task<IActionResult> Update(
-            int id,
-            [FromBody] QualificationDto qualification)
+     int qualificationId,
+     [FromBody] UpdateQualificationDto qualification)
         {
-            qualification.QualificationId = id;
+            if (qualificationId <= 0)
+                return BadRequest(new
+                {
+                    statusCode = 400,
+                    message = "Invalid qualification ID."
+                });
 
-            await _service.UpdateAsync(qualification);
+            var result = await _service.UpdateAsync(qualificationId, qualification);
+
+            if (!result)
+                return NotFound(new
+                {
+                    statusCode = 404,
+                    message = "Qualification not found."
+                });
 
             return Ok(new
             {
-                message = "Qualification Updated Successfully"
+                statusCode = 200,
+                message = "Qualification updated successfully."
             });
         }
 
-        [HttpDelete("Delete/{id:int}")]
-        public async Task<IActionResult> Delete(int id)
+        // DELETE: api/Qualification/Delete/1
+        [HttpDelete("Delete/{qualificationId:int}")]
+        public async Task<IActionResult> Delete(int qualificationId)
         {
-            await _service.DeleteAsync(id);
+            if (qualificationId <= 0)
+            {
+                return BadRequest(new
+                {
+                    statusCode = 400,
+                    message = "Invalid qualification ID."
+                });
+            }
+
+            var result = await _service.DeleteAsync(qualificationId);
+
+            if (!result)
+            {
+                return NotFound(new
+                {
+                    statusCode = 404,
+                    message = "Qualification not found."
+                });
+            }
 
             return Ok(new
             {
-                message = "Qualification Deleted Successfully"
+                statusCode = 200,
+                message = "Qualification deleted successfully."
             });
         }
 
-        [HttpPut("Restore/{id:int}")]
-        public async Task<IActionResult> Restore(int id)
+        // PUT: api/Qualification/Restore/1
+        [HttpPut("Restore/{qualificationId:int}")]
+        public async Task<IActionResult> Restore(int qualificationId)
         {
-            await _service.RestoreAsync(id);
+            if (qualificationId <= 0)
+            {
+                return BadRequest(new
+                {
+                    statusCode = 400,
+                    message = "Invalid qualification ID."
+                });
+            }
+
+            var result = await _service.RestoreAsync(qualificationId);
+
+            if (!result)
+            {
+                return NotFound(new
+                {
+                    statusCode = 404,
+                    message = "Qualification not found or already active."
+                });
+            }
 
             return Ok(new
             {
-                message = "Qualification Restored Successfully"
+                statusCode = 200,
+                message = "Qualification restored successfully."
             });
         }
     }

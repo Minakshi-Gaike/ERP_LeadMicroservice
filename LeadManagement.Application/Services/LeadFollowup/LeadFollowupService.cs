@@ -24,7 +24,7 @@ namespace LeadManagement.Application.Services
         // CREATE
         // =====================================================
 
-        public async Task<int> CreateAsync(LeadFollowupDto followup)
+        public async Task<int> CreateAsync(CreateLeadFollowupDto followup)
         {
             _logger.LogInformation(
                 "Creating lead follow-up. LeadId: {LeadId}",
@@ -106,17 +106,15 @@ namespace LeadManagement.Application.Services
         // UPDATE
         // =====================================================
 
-        public async Task<bool> UpdateAsync(
-            LeadFollowupDto followup)
+        public async Task<bool> UpdateAsync(int followupId, UpdateLeadFollowupDto followup)
         {
             _logger.LogInformation(
-                "Updating lead follow-up. FollowupId: {FollowupId}",
-                followup.LeadFollowupId);
+     "Updating lead follow-up. FollowupId: {FollowupId}",
+     followupId);
 
-            if (followup.LeadFollowupId <= 0)
+            if (followupId <= 0)
             {
-                throw new ArgumentException(
-                    "Invalid follow-up ID.");
+                throw new ArgumentException("Invalid follow-up ID.");
             }
 
             if (followup.LeadId <= 0)
@@ -172,7 +170,7 @@ namespace LeadManagement.Application.Services
 
             var entity = new TblLeadFollowup
             {
-                LeadFollowupId = followup.LeadFollowupId,
+                LeadFollowupId = followupId,
                 LeadId = followup.LeadId,
                 FollowUpDate = followup.FollowUpDate,
                 FollowUpBy = followup.FollowUpBy.Trim(),
@@ -190,7 +188,7 @@ namespace LeadManagement.Application.Services
             {
                 _logger.LogInformation(
                     "Lead follow-up updated successfully. FollowupId: {FollowupId}",
-                    followup.LeadFollowupId);
+                    followupId);
             }
 
             return result;

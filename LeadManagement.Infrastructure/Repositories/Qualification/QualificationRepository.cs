@@ -24,25 +24,22 @@ namespace LeadManagement.Infrastructure.Repositories
                 _configuration.GetConnectionString("DefaultConnection"));
         }
 
-        public async Task<int> InsertAsync(
-            TblQualification qualification)
+        // INSERT
+        public async Task<int> InsertAsync(TblQualification qualification)
         {
             using var connection = CreateConnection();
 
             var parameters = new DynamicParameters();
 
             parameters.Add("@Type", "Insert");
-            parameters.Add(
-                "@qualification",
-                qualification.Qualification);
+            parameters.Add("@qualification", qualification.Qualification);
 
             await connection.ExecuteAsync(
                 "erpsystem.sp_tblqualifications",
                 parameters,
                 commandType: CommandType.StoredProcedure);
 
-            // Existing SP does not return the generated ID.
-            // Get the latest active qualification ID.
+            // Get generated Qualification ID
             var qualificationId = await connection.QuerySingleAsync<int>(
                 @"SELECT TOP 1 qualification_id
                   FROM erpsystem.tblqualifications
@@ -57,29 +54,26 @@ namespace LeadManagement.Infrastructure.Repositories
             return qualificationId;
         }
 
-        public async Task<bool> UpdateAsync(
-            TblQualification qualification)
+        // UPDATE
+        public async Task<bool> UpdateAsync(TblQualification qualification)
         {
             using var connection = CreateConnection();
 
             var parameters = new DynamicParameters();
 
             parameters.Add("@Type", "Update");
-            parameters.Add(
-                "@qualification_id",
-                qualification.QualificationId);
-            parameters.Add(
-                "@qualification",
-                qualification.Qualification);
+            parameters.Add("@qualification_id", qualification.QualificationId);
+            parameters.Add("@qualification", qualification.Qualification);
 
-            await connection.ExecuteAsync(
+            var rowsAffected = await connection.QuerySingleAsync<int>(
                 "erpsystem.sp_tblqualifications",
                 parameters,
                 commandType: CommandType.StoredProcedure);
 
-            return true;
+            return rowsAffected > 0;
         }
 
+        // DELETE
         public async Task<bool> DeleteAsync(int qualificationId)
         {
             using var connection = CreateConnection();
@@ -89,14 +83,15 @@ namespace LeadManagement.Infrastructure.Repositories
             parameters.Add("@Type", "Delete");
             parameters.Add("@qualification_id", qualificationId);
 
-            await connection.ExecuteAsync(
+            var rowsAffected = await connection.QuerySingleAsync<int>(
                 "erpsystem.sp_tblqualifications",
                 parameters,
                 commandType: CommandType.StoredProcedure);
 
-            return true;
+            return rowsAffected > 0;
         }
 
+        // RESTORE
         public async Task<bool> RestoreAsync(int qualificationId)
         {
             using var connection = CreateConnection();
@@ -106,16 +101,16 @@ namespace LeadManagement.Infrastructure.Repositories
             parameters.Add("@Type", "Restore");
             parameters.Add("@qualification_id", qualificationId);
 
-            await connection.ExecuteAsync(
+            var rowsAffected = await connection.QuerySingleAsync<int>(
                 "erpsystem.sp_tblqualifications",
                 parameters,
                 commandType: CommandType.StoredProcedure);
 
-            return true;
+            return rowsAffected > 0;
         }
 
-        public async Task<TblQualification?> GetByIdAsync(
-            int qualificationId)
+        // GET BY ID
+        public async Task<TblQualification?> GetByIdAsync(int qualificationId)
         {
             using var connection = CreateConnection();
 
@@ -130,6 +125,7 @@ namespace LeadManagement.Infrastructure.Repositories
                 commandType: CommandType.StoredProcedure);
         }
 
+        // GET ALL
         public async Task<IEnumerable<TblQualification>> GetAllAsync()
         {
             using var connection = CreateConnection();

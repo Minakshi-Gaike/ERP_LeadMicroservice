@@ -4,9 +4,9 @@ namespace LeadManagement.Application.Interfaces.Services
 {
     public interface IQualificationService
     {
-        Task<int> CreateAsync(QualificationDto qualification);
+        Task<int> CreateAsync(CreateQualificationDto qualification);
 
-        Task<bool> UpdateAsync(QualificationDto qualification);
+        Task<bool> UpdateAsync(int qualificationId,UpdateQualificationDto qualification);
 
         Task<bool> DeleteAsync(int qualificationId);
 

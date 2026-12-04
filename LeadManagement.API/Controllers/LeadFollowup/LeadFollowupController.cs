@@ -1,4 +1,5 @@
-﻿using LeadManagement.Application.DTOs.LeadFollowup;
+﻿
+using LeadManagement.Application.DTOs.LeadFollowup;
 using LeadManagement.Application.Interfaces.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -16,48 +17,84 @@ namespace LeadManagement.API.Controllers
             _service = service;
         }
 
-        // POST: api/LeadFollowup
+        // ==========================================
+        // CREATE LEAD FOLLOW-UP
+        // POST: api/LeadFollowup/Create
+        // ==========================================
+
         [HttpPost("Create")]
         public async Task<IActionResult> Create(
-            [FromBody] LeadFollowupDto followup)
+            [FromBody] CreateLeadFollowupDto followup)
         {
             var followupId =
                 await _service.CreateAsync(followup);
 
-            return Ok(new
-            {
-                message = "Lead follow-up created successfully.",
-                followupId = followupId
-            });
+            return CreatedAtAction(
+                nameof(GetById),
+                new { followupId = followupId },
+                new
+                {
+                    statusCode = 201,
+                    message = "Lead follow-up created successfully.",
+                    followupId = followupId
+                });
         }
 
-        // PUT: api/LeadFollowup
-        [HttpPut("Update")]
+        // ==========================================
+        // UPDATE LEAD FOLLOW-UP
+        // PUT: api/LeadFollowup/Update/{followupId}
+        // ==========================================
+
+        [HttpPut("Update/{followupId:int}")]
         public async Task<IActionResult> Update(
-            [FromBody] LeadFollowupDto followup)
+            int followupId,
+            [FromBody] UpdateLeadFollowupDto followup)
         {
+            if (followupId <= 0)
+            {
+                return BadRequest(new
+                {
+                    statusCode = 400,
+                    message = "Invalid follow-up ID."
+                });
+            }
+
             var result =
-                await _service.UpdateAsync(followup);
+                await _service.UpdateAsync(followupId, followup);
 
             if (!result)
             {
                 return NotFound(new
                 {
+                    statusCode = 404,
                     message = "Lead follow-up not found."
                 });
             }
 
             return Ok(new
             {
+                statusCode = 200,
                 message = "Lead follow-up updated successfully."
             });
         }
 
-        // DELETE: api/LeadFollowup/5
-        [HttpDelete("Delete/{followupId}")]
-        public async Task<IActionResult> Delete(
-            int followupId)
+        // ==========================================
+        // DELETE LEAD FOLLOW-UP
+        // DELETE: api/LeadFollowup/Delete/{followupId}
+        // ==========================================
+
+        [HttpDelete("Delete/{followupId:int}")]
+        public async Task<IActionResult> Delete(int followupId)
         {
+            if (followupId <= 0)
+            {
+                return BadRequest(new
+                {
+                    statusCode = 400,
+                    message = "Invalid follow-up ID."
+                });
+            }
+
             var result =
                 await _service.DeleteAsync(followupId);
 
@@ -65,21 +102,35 @@ namespace LeadManagement.API.Controllers
             {
                 return NotFound(new
                 {
+                    statusCode = 404,
                     message = "Lead follow-up not found."
                 });
             }
 
             return Ok(new
             {
+                statusCode = 200,
                 message = "Lead follow-up deleted successfully."
             });
         }
 
-        // PUT: api/LeadFollowup/restore/5
-        [HttpPut("restore/{followupId}")]
-        public async Task<IActionResult> Restore(
-            int followupId)
+        // ==========================================
+        // RESTORE LEAD FOLLOW-UP
+        // PUT: api/LeadFollowup/Restore/{followupId}
+        // ==========================================
+
+        [HttpPut("Restore/{followupId:int}")]
+        public async Task<IActionResult> Restore(int followupId)
         {
+            if (followupId <= 0)
+            {
+                return BadRequest(new
+                {
+                    statusCode = 400,
+                    message = "Invalid follow-up ID."
+                });
+            }
+
             var result =
                 await _service.RestoreAsync(followupId);
 
@@ -87,21 +138,35 @@ namespace LeadManagement.API.Controllers
             {
                 return NotFound(new
                 {
+                    statusCode = 404,
                     message = "Lead follow-up not found or already active."
                 });
             }
 
             return Ok(new
             {
+                statusCode = 200,
                 message = "Lead follow-up restored successfully."
             });
         }
 
-        // GET: api/LeadFollowup/5
-        [HttpGet("GetbyId/{followupId}")]
-        public async Task<IActionResult> GetById(
-            int followupId)
+        // ==========================================
+        // GET LEAD FOLLOW-UP BY ID
+        // GET: api/LeadFollowup/GetById/{followupId}
+        // ==========================================
+
+        [HttpGet("GetById/{followupId:int}")]
+        public async Task<IActionResult> GetById(int followupId)
         {
+            if (followupId <= 0)
+            {
+                return BadRequest(new
+                {
+                    statusCode = 400,
+                    message = "Invalid follow-up ID."
+                });
+            }
+
             var followup =
                 await _service.GetByIdAsync(followupId);
 
@@ -109,27 +174,55 @@ namespace LeadManagement.API.Controllers
             {
                 return NotFound(new
                 {
+                    statusCode = 404,
                     message = "Lead follow-up not found."
                 });
             }
 
-            return Ok(followup);
+            return Ok(new
+            {
+                statusCode = 200,
+                message = "Lead follow-up retrieved successfully.",
+                data = followup
+            });
         }
 
-        // GET: api/LeadFollowup
-        [HttpGet]
+        // ==========================================
+        // GET ALL LEAD FOLLOW-UPS
+        // GET: api/LeadFollowup/GetAll
+        // ==========================================
+
+        [HttpGet("GetAll")]
         public async Task<IActionResult> GetAll()
         {
             var followups =
                 await _service.GetAllAsync();
 
-            return Ok(followups);
+            return Ok(new
+            {
+                statusCode = 200,
+                message = "Lead follow-ups retrieved successfully.",
+                data = followups
+            });
         }
-       
-// GET: api/LeadFollowup/lead/1
-[HttpGet("lead/{leadId:int}")]
-public async Task<IActionResult> GetByLeadId(int leadId)
+
+        // ==========================================
+        // GET FOLLOW-UPS BY LEAD ID
+        // GET: api/LeadFollowup/GetByLeadId/{leadId}
+        // ==========================================
+
+        [HttpGet("GetByLeadId/{leadId:int}")]
+        public async Task<IActionResult> GetByLeadId(int leadId)
         {
+            if (leadId <= 0)
+            {
+                return BadRequest(new
+                {
+                    statusCode = 400,
+                    message = "Invalid lead ID."
+                });
+            }
+
             var followups =
                 await _service.GetByLeadIdAsync(leadId);
 
@@ -137,13 +230,17 @@ public async Task<IActionResult> GetByLeadId(int leadId)
             {
                 return NotFound(new
                 {
+                    statusCode = 404,
                     message = "No follow-ups found for this lead."
                 });
             }
 
-            return Ok(followups);
+            return Ok(new
+            {
+                statusCode = 200,
+                message = "Lead follow-ups retrieved successfully.",
+                data = followups
+            });
         }
-
-
     }
 }

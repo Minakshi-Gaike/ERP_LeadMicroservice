@@ -1,5 +1,4 @@
-﻿
-using Dapper;
+﻿using Dapper;
 using LeadManagement.Application.DTOs.Enquiry;
 using LeadManagement.Application.Interfaces.Repositories.Enquiry;
 using Microsoft.Data.SqlClient;
@@ -23,10 +22,7 @@ namespace LeadManagement.Infrastructure.Repositories.Enquiry
                 _configuration.GetConnectionString("DefaultConnection"));
         }
 
-        // =====================================================
         // CHECK EMAIL EXISTS
-        // =====================================================
-
         public async Task<bool> EmailExistsAsync(
             string emailAddress,
             int? excludeEnquiryId = null)
@@ -55,10 +51,7 @@ namespace LeadManagement.Infrastructure.Repositories.Enquiry
                 });
         }
 
-        // =====================================================
         // CHECK MOBILE EXISTS
-        // =====================================================
-
         public async Task<bool> MobileExistsAsync(
             string mobileNumber,
             int? excludeEnquiryId = null)
@@ -87,17 +80,16 @@ namespace LeadManagement.Infrastructure.Repositories.Enquiry
                 });
         }
 
-        // =====================================================
         // CREATE
-        // =====================================================
-
-        public async Task<int> CreateAsync(EnquiryDto enquiry)
+        public async Task<int> CreateAsync(CreateEnquiryDto enquiry)
         {
             using var connection = CreateConnection();
 
             var parameters = new DynamicParameters();
 
             parameters.Add("@Action", "INSERT");
+
+            parameters.Add("@lead_id", enquiry.LeadId);
             parameters.Add("@enquiry_date", enquiry.EnquiryDate);
             parameters.Add("@candidate_name", enquiry.CandidateName);
             parameters.Add("@gender", enquiry.Gender);
@@ -105,20 +97,25 @@ namespace LeadManagement.Infrastructure.Repositories.Enquiry
             parameters.Add("@email_address", enquiry.EmailAddress);
             parameters.Add("@mobile_number", enquiry.MobileNumber);
             parameters.Add("@birth_date", enquiry.BirthDate);
+
+            // DTO madhye QualificationID nahi, mhanun NULL rahil.
+            parameters.Add("@qualification_id", null);
+
+            parameters.Add("@qualification", enquiry.Qualification);
+            parameters.Add("@source_id", enquiry.SourceId);
             parameters.Add("@enquiry_fors", enquiry.EnquiryFors);
             parameters.Add("@interested_topics", enquiry.InterestedTopics);
             parameters.Add("@status", enquiry.Status);
+            parameters.Add("@branch_id", enquiry.BranchId);
 
             return await connection.QuerySingleAsync<int>(
                 "erpsystem.sp_tblenquiries",
                 parameters,
-                commandType: CommandType.StoredProcedure);
+                commandType: CommandType.StoredProcedure
+            );
         }
 
-        // =====================================================
         // UPDATE
-        // =====================================================
-
         public async Task<bool> UpdateAsync(UpdateEnquiryDto enquiry)
         {
             using var connection = CreateConnection();
@@ -134,10 +131,10 @@ namespace LeadManagement.Infrastructure.Repositories.Enquiry
             parameters.Add("@email_address", enquiry.EmailAddress);
             parameters.Add("@mobile_number", enquiry.MobileNumber);
             parameters.Add("@birth_date", enquiry.BirthDate);
-            parameters.Add("@qualification_id", enquiry.QualificationID);
+            //parameters.Add("@qualification_id", enquiry.QualificationID);
             parameters.Add("@qualification", enquiry.Qualification);
             parameters.Add("@source_id", enquiry.SourceId);
-            parameters.Add("@lead_sources", enquiry.LeadSources);
+            //parameters.Add("@lead_sources", enquiry.LeadSources);
             parameters.Add("@enquiry_fors", enquiry.EnquiryFors);
             parameters.Add("@interested_topics", enquiry.InterestedTopics);
             parameters.Add("@status", enquiry.Status);
@@ -150,10 +147,7 @@ namespace LeadManagement.Infrastructure.Repositories.Enquiry
             return true;
         }
 
-        // =====================================================
         // GET BY ID
-        // =====================================================
-
         public async Task<EnquiryDto?> GetByIdAsync(int enquiryId)
         {
             using var connection = CreateConnection();
@@ -169,10 +163,7 @@ namespace LeadManagement.Infrastructure.Repositories.Enquiry
                 commandType: CommandType.StoredProcedure);
         }
 
-        // =====================================================
         // GET ALL
-        // =====================================================
-
         public async Task<IEnumerable<EnquiryDto>> GetAllAsync()
         {
             using var connection = CreateConnection();
@@ -187,10 +178,7 @@ namespace LeadManagement.Infrastructure.Repositories.Enquiry
                 commandType: CommandType.StoredProcedure);
         }
 
-        // =====================================================
         // DELETE
-        // =====================================================
-
         public async Task<bool> DeleteAsync(int enquiryId)
         {
             using var connection = CreateConnection();
@@ -208,10 +196,7 @@ namespace LeadManagement.Infrastructure.Repositories.Enquiry
             return true;
         }
 
-        // =====================================================
         // RESTORE
-        // =====================================================
-
         public async Task<bool> RestoreAsync(int enquiryId)
         {
             using var connection = CreateConnection();
@@ -229,10 +214,7 @@ namespace LeadManagement.Infrastructure.Repositories.Enquiry
             return true;
         }
 
-        // =====================================================
         // GET CANDIDATES
-        // =====================================================
-
         public async Task<IEnumerable<EnquiryDto>> GetCandidatesAsync()
         {
             using var connection = CreateConnection();

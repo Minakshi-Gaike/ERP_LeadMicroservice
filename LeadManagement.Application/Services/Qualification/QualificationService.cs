@@ -9,62 +9,51 @@ namespace LeadManagement.Application.Services
     {
         private readonly IQualificationRepository _repository;
 
-        public QualificationService(
-            IQualificationRepository repository)
+        public QualificationService(IQualificationRepository repository)
         {
             _repository = repository;
         }
 
-        public async Task<int> CreateAsync(
-            QualificationDto qualification)
+        public async Task<int> CreateAsync(CreateQualificationDto qualification)
         {
             if (string.IsNullOrWhiteSpace(qualification.Qualification))
-            {
-                throw new ArgumentException(
-                    "Qualification is required.");
-            }
+                throw new ArgumentException("Qualification is required.");
 
             if (qualification.Qualification.Length > 100)
-            {
-                throw new ArgumentException(
-                    "Qualification cannot exceed 100 characters.");
-            }
+                throw new ArgumentException("Qualification cannot exceed 100 characters.");
 
             var entity = new TblQualification
             {
                 Qualification = qualification.Qualification.Trim(),
-                Flag = qualification.Flag ?? 0
+                Flag = 0
             };
 
             return await _repository.InsertAsync(entity);
         }
 
         public async Task<bool> UpdateAsync(
-            QualificationDto qualification)
+            int qualificationId,
+            UpdateQualificationDto qualification)
         {
-            if (qualification.QualificationId <= 0)
-            {
-                throw new ArgumentException(
-                    "Invalid qualification ID.");
-            }
+            if (qualificationId <= 0)
+                throw new ArgumentException("Invalid qualification ID.");
 
             if (string.IsNullOrWhiteSpace(qualification.Qualification))
-            {
-                throw new ArgumentException(
-                    "Qualification is required.");
-            }
+                throw new ArgumentException("Qualification is required.");
 
             if (qualification.Qualification.Length > 100)
-            {
-                throw new ArgumentException(
-                    "Qualification cannot exceed 100 characters.");
-            }
+                throw new ArgumentException("Qualification cannot exceed 100 characters.");
+
+            var existing = await _repository.GetByIdAsync(qualificationId);
+
+            if (existing == null || existing.Flag != 0)
+                return false;
 
             var entity = new TblQualification
             {
-                QualificationId = qualification.QualificationId,
+                QualificationId = qualificationId,
                 Qualification = qualification.Qualification.Trim(),
-                Flag = qualification.Flag ?? 0
+                Flag = existing.Flag
             };
 
             return await _repository.UpdateAsync(entity);
@@ -73,10 +62,7 @@ namespace LeadManagement.Application.Services
         public async Task<bool> DeleteAsync(int qualificationId)
         {
             if (qualificationId <= 0)
-            {
-                throw new ArgumentException(
-                    "Invalid qualification ID.");
-            }
+                throw new ArgumentException("Invalid qualification ID.");
 
             return await _repository.DeleteAsync(qualificationId);
         }
@@ -84,36 +70,25 @@ namespace LeadManagement.Application.Services
         public async Task<bool> RestoreAsync(int qualificationId)
         {
             if (qualificationId <= 0)
-            {
-                throw new ArgumentException(
-                    "Invalid qualification ID.");
-            }
+                throw new ArgumentException("Invalid qualification ID.");
 
             return await _repository.RestoreAsync(qualificationId);
         }
 
-        public async Task<QualificationDto?> GetByIdAsync(
-            int qualificationId)
+        public async Task<QualificationDto?> GetByIdAsync(int qualificationId)
         {
             if (qualificationId <= 0)
-            {
-                throw new ArgumentException(
-                    "Invalid qualification ID.");
-            }
+                throw new ArgumentException("Invalid qualification ID.");
 
-            var entity =
-                await _repository.GetByIdAsync(qualificationId);
+            var entity = await _repository.GetByIdAsync(qualificationId);
 
             if (entity == null)
-            {
                 return null;
-            }
 
             return new QualificationDto
             {
                 QualificationId = entity.QualificationId,
-                Qualification = entity.Qualification,
-                Flag = entity.Flag
+                Qualification = entity.Qualification
             };
         }
 
@@ -124,8 +99,7 @@ namespace LeadManagement.Application.Services
             return entities.Select(entity => new QualificationDto
             {
                 QualificationId = entity.QualificationId,
-                Qualification = entity.Qualification,
-                Flag = entity.Flag
+                Qualification = entity.Qualification
             });
         }
     }

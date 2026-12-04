@@ -4,10 +4,9 @@ namespace LeadManagement.Application.Interfaces.Services
 {
     public interface ILeadFollowupService
     {
-        Task<int> CreateAsync(LeadFollowupDto followup);
+        Task<int> CreateAsync(CreateLeadFollowupDto followup);
 
-        Task<bool> UpdateAsync(LeadFollowupDto followup);
-
+        Task<bool> UpdateAsync( int followupId,  UpdateLeadFollowupDto followup);
         Task<bool> DeleteAsync(int followupId);
 
         Task<bool> RestoreAsync(int followupId);

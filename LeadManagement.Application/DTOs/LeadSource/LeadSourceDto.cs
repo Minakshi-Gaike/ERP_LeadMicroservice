@@ -9,6 +9,6 @@ namespace LeadManagement.Application.DTOs.LeadSource
         
         public string? SourceName { get; set; }
 
-        public int? Flag { get; set; }
+       // public int? Flag { get; set; }
     }
 }

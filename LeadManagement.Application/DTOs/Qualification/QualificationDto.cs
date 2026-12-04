@@ -5,7 +5,6 @@
         public int QualificationId { get; set; }
 
         public string? Qualification { get; set; }
-
-        public int? Flag { get; set; }
+                
     }
 }

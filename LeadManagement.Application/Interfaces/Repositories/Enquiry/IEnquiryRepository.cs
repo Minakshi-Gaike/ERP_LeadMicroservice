@@ -6,7 +6,7 @@ namespace LeadManagement.Application.Interfaces.Repositories.Enquiry
     public interface IEnquiryRepository
     {
         // CREATE
-        Task<int> CreateAsync(EnquiryDto enquiry);
+        Task<int> CreateAsync(CreateEnquiryDto enquiry);
 
         // UPDATE
         Task<bool> UpdateAsync(UpdateEnquiryDto enquiry);

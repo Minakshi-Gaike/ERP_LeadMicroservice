@@ -18,30 +18,22 @@ namespace LeadManagement.Application.Services.Enquiry
         // CREATE ENQUIRY
         // =====================================================
 
-        public async Task<int> CreateAsync(EnquiryDto enquiry)
+        public async Task<int> CreateAsync(CreateEnquiryDto enquiry)
         {
-            // Check duplicate email
             if (!string.IsNullOrWhiteSpace(enquiry.EmailAddress))
             {
-                bool emailExists =
-                    await _enquiryRepository.EmailExistsAsync(
-                        enquiry.EmailAddress.Trim());
-
-                if (emailExists)
+                if (await _enquiryRepository.EmailExistsAsync(
+                    enquiry.EmailAddress.Trim()))
                 {
                     throw new InvalidOperationException(
                         "Email Address already exists.");
                 }
             }
 
-            // Check duplicate mobile
             if (!string.IsNullOrWhiteSpace(enquiry.MobileNumber))
             {
-                bool mobileExists =
-                    await _enquiryRepository.MobileExistsAsync(
-                        enquiry.MobileNumber.Trim());
-
-                if (mobileExists)
+                if (await _enquiryRepository.MobileExistsAsync(
+                    enquiry.MobileNumber.Trim()))
                 {
                     throw new InvalidOperationException(
                         "Mobile Number already exists.");

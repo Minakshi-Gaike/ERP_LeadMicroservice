@@ -4,12 +4,10 @@ namespace LeadManagement.Application.DTOs.EnquiryFollowup
 {
     public class EnquiryFollowupDto
     {
-       
+        public int FollowupId { get; set; }
         public string? CandidateName { get; set; }
 
-        public int FollowupId { get; set; }
-
-        public int? EnquiryId { get; set; }
+           public int? EnquiryId { get; set; }
 
         public int? SourceId { get; set; }
 

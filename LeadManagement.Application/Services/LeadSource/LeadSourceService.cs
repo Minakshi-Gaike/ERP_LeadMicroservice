@@ -168,8 +168,8 @@ namespace LeadManagement.Application.Services
             return new LeadSourceDto
             {
                 SourceId = entity.SourceId,
-                SourceName = entity.SourceName,
-                Flag = entity.Flag
+                SourceName = entity.SourceName
+                
             };
         }
 
@@ -183,8 +183,8 @@ namespace LeadManagement.Application.Services
             return entities.Select(entity => new LeadSourceDto
             {
                 SourceId = entity.SourceId,
-                SourceName = entity.SourceName,
-                Flag = entity.Flag
+                SourceName = entity.SourceName
+                
             });
         }
     }

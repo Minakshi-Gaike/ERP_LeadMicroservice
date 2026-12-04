@@ -19,21 +19,20 @@ namespace LeadManagement.API.Controllers
         // CREATE ENQUIRY
         [HttpPost("Create")]
         public async Task<IActionResult> Create(
-            [FromBody] EnquiryDto enquiry)
+            [FromBody] CreateEnquiryDto enquiry)
         {
-            var enquiryId = await _enquiryService.CreateAsync(enquiry);
+            var result = await _enquiryService.CreateAsync(enquiry);
 
             return CreatedAtAction(
                 nameof(GetById),
-                new { enquiryId = enquiryId },
+                new { enquiryId = result },
                 new
                 {
                     statusCode = 201,
                     message = "Enquiry Created Successfully",
-                    enquiryId = enquiryId
+                    enquiryId = result
                 });
         }
-
         // UPDATE ENQUIRY
         [HttpPut("Update")]
         public async Task<IActionResult> Update(
@@ -156,7 +155,7 @@ namespace LeadManagement.API.Controllers
         }
 
         // GET CANDIDATES
-        [HttpGet("Candidates")]
+        [HttpGet("GetAllCandidates")]
         public async Task<IActionResult> GetCandidates()
         {
             var candidates = await _enquiryService.GetCandidatesAsync();

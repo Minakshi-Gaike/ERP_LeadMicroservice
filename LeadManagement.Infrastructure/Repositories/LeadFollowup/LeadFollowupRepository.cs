@@ -40,7 +40,7 @@ namespace LeadManagement.Infrastructure.Repositories
                     parameters,
                     commandType: CommandType.StoredProcedure);
 
-            return Convert.ToInt32(result?.followup_id ?? 0);
+            return Convert.ToInt32(result?.LeadFollowupId ?? 0);
         }
 
         public async Task<bool> UpdateAsync(TblLeadFollowup entity)

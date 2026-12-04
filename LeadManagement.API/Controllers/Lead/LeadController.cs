@@ -17,17 +17,16 @@ namespace LeadManagement.API.Controllers.Lead
             _leadService = leadService;
         }
 
-        // GET: api/Lead
-        [HttpGet]
+        // GET: api/Lead/GetAll
+        [HttpGet("GetAll")]
         public async Task<IActionResult> GetAll()
         {
             var leads = await _leadService.GetAllAsync();
-
             return Ok(leads);
         }
 
-        // GET: api/Lead/5
-        [HttpGet("{id:int}")]
+        // GET: api/Lead/GetById/5
+        [HttpGet("GetById/{LeadId:int}")]
         public async Task<IActionResult> GetById(int id)
         {
             if (id <= 0)
@@ -53,8 +52,8 @@ namespace LeadManagement.API.Controllers.Lead
             return Ok(lead);
         }
 
-        // GET: api/Lead/source/1
-        [HttpGet("source/{sourceId:int}")]
+        // GET: api/Lead/GetBySourceId/16
+        [HttpGet("GetBySourceId/{sourceId:int}")]
         public async Task<IActionResult> GetBySourceId(int sourceId)
         {
             if (sourceId <= 0)
@@ -67,7 +66,6 @@ namespace LeadManagement.API.Controllers.Lead
             }
 
             var leads = await _leadService.GetBySourceIdAsync(sourceId);
-
             return Ok(leads);
         }
 
@@ -89,10 +87,11 @@ namespace LeadManagement.API.Controllers.Lead
                 });
         }
 
+     
         // PUT: api/Lead/Update/5
         [HttpPut("Update/{id:int}")]
         public async Task<IActionResult> Update(
-            int id,
+            [FromRoute] int id,
             [FromBody] UpdateLeadDto lead)
         {
             if (id <= 0)
@@ -155,8 +154,8 @@ namespace LeadManagement.API.Controllers.Lead
             });
         }
 
-        // PUT: api/Lead/restore/5
-        [HttpPut("restore/{id:int}")]
+        // PUT: api/Lead/Restore/5
+        [HttpPut("Restore/{id:int}")]
         public async Task<IActionResult> Restore(int id)
         {
             if (id <= 0)

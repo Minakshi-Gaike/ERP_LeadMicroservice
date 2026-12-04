@@ -4,7 +4,7 @@ namespace LeadManagement.Application.Interfaces.Services.Enquiry
 {
     public interface IEnquiryService
     {
-        Task<int> CreateAsync(EnquiryDto enquiry);
+        Task<int> CreateAsync(CreateEnquiryDto enquiry);
 
         Task<bool> UpdateAsync(UpdateEnquiryDto enquiry);
 

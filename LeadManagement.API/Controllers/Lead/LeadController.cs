@@ -26,7 +26,7 @@ namespace LeadManagement.API.Controllers.Lead
         }
 
         // GET: api/Lead/GetById/5
-        [HttpGet("GetById/{LeadId:int}")]
+        [HttpGet("GetById/{id:int}")]
         public async Task<IActionResult> GetById(int id)
         {
             if (id <= 0)

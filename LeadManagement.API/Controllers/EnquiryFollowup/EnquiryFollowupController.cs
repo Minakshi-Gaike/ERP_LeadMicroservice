@@ -36,7 +36,7 @@ namespace LeadManagement.API.Controllers.EnquiryFollowup
         // GET: api/EnquiryFollowup/1
         // =====================================================
 
-        [HttpGet("GetById{id:int}")]
+        [HttpGet("GetById{followupid:int}")]
         public async Task<IActionResult> GetById(int id)
         {
             if (id <= 0)

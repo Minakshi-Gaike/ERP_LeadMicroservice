@@ -34,7 +34,7 @@ namespace LeadManagement.API.Controllers
                 });
         }
         // UPDATE ENQUIRY
-        [HttpPut("Update")]
+        [HttpPut("Update/{enquiryId}")]
         public async Task<IActionResult> Update(
             [FromBody] UpdateEnquiryDto enquiry)
         {

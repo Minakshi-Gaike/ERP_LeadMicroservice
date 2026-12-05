@@ -18,25 +18,16 @@ namespace LeadManagement.API.Controllers.EnquiryFollowup
             _followupService = followupService;
         }
 
-        // =====================================================
-        // GET ALL
-        // GET: api/EnquiryFollowup
-        // =====================================================
-
+        // GET: api/EnquiryFollowup/GetAll
         [HttpGet("GetAll")]
         public async Task<IActionResult> GetAll()
         {
             var followups = await _followupService.GetAllAsync();
-
             return Ok(followups);
         }
 
-        // =====================================================
-        // GET BY ID
-        // GET: api/EnquiryFollowup/1
-        // =====================================================
-
-        [HttpGet("GetById{followupid:int}")]
+        // GET: api/EnquiryFollowup/GetById/1
+        [HttpGet("GetById/{id:int}")]
         public async Task<IActionResult> GetById(int id)
         {
             if (id <= 0)
@@ -60,11 +51,7 @@ namespace LeadManagement.API.Controllers.EnquiryFollowup
             return Ok(followup);
         }
 
-        // =====================================================
-        // CREATE
         // POST: api/EnquiryFollowup/Create
-        // =====================================================
-
         [HttpPost("Create")]
         public async Task<IActionResult> Create(
             [FromBody] CreateEnquiryFollowupDto followup)
@@ -82,11 +69,7 @@ namespace LeadManagement.API.Controllers.EnquiryFollowup
                 });
         }
 
-        // =====================================================
-        // UPDATE
         // PUT: api/EnquiryFollowup/Update/1
-        // =====================================================
-
         [HttpPut("Update/{id:int}")]
         public async Task<IActionResult> Update(
             int id,
@@ -110,11 +93,7 @@ namespace LeadManagement.API.Controllers.EnquiryFollowup
             });
         }
 
-        // =====================================================
-        // DELETE
         // DELETE: api/EnquiryFollowup/Delete/1
-        // =====================================================
-
         [HttpDelete("Delete/{id:int}")]
         public async Task<IActionResult> Delete(int id)
         {
@@ -134,11 +113,7 @@ namespace LeadManagement.API.Controllers.EnquiryFollowup
             });
         }
 
-        // =====================================================
-        // RESTORE
         // PUT: api/EnquiryFollowup/restore/1
-        // =====================================================
-
         [HttpPut("restore/{id:int}")]
         public async Task<IActionResult> Restore(int id)
         {
@@ -158,12 +133,8 @@ namespace LeadManagement.API.Controllers.EnquiryFollowup
             });
         }
 
-        // =====================================================
-        // GET BY ENQUIRY ID
-        // GET: api/EnquiryFollowup/enquiry/1
-        // =====================================================
-
-        [HttpGet("GetById/{enquiryId:int}")]
+        // GET: api/EnquiryFollowup/GetByEnquiryId/1
+        [HttpGet("GetByEnquiryId/{enquiryId:int}")]
         public async Task<IActionResult> GetByEnquiryId(int enquiryId)
         {
             if (enquiryId <= 0)

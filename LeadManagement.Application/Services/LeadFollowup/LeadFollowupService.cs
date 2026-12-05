@@ -62,15 +62,22 @@ namespace LeadManagement.Application.Services
 
             if (!string.IsNullOrWhiteSpace(followup.Status))
             {
-                var status = followup.Status.Trim();
+                var status = followup.Status?.Trim();
 
-                if (status != "Hot" &&
-                    status != "Warm" &&
-                    status != "Cold")
+                if (!string.Equals(status, "Hot", StringComparison.OrdinalIgnoreCase) &&
+                    !string.Equals(status, "Warm", StringComparison.OrdinalIgnoreCase) &&
+                    !string.Equals(status, "Cold", StringComparison.OrdinalIgnoreCase))
                 {
                     throw new ArgumentException(
                         "Status must be Hot, Warm, or Cold.");
                 }
+
+                // Normalize status before saving
+                followup.Status = status!.Equals("Hot", StringComparison.OrdinalIgnoreCase)
+                    ? "Hot"
+                    : status.Equals("Warm", StringComparison.OrdinalIgnoreCase)
+                        ? "Warm"
+                        : "Cold";
             }
 
             if (followup.NextFollowupDate != null &&

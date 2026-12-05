@@ -116,6 +116,8 @@ namespace LeadManagement.Infrastructure.Repositories.Enquiry
         }
 
         // UPDATE
+
+        // UPDATE
         public async Task<bool> UpdateAsync(UpdateEnquiryDto enquiry)
         {
             using var connection = CreateConnection();
@@ -124,6 +126,7 @@ namespace LeadManagement.Infrastructure.Repositories.Enquiry
 
             parameters.Add("@Action", "UPDATE");
             parameters.Add("@enquiry_id", enquiry.EnquiryId);
+            parameters.Add("@lead_id", enquiry.LeadId);
             parameters.Add("@enquiry_date", enquiry.EnquiryDate);
             parameters.Add("@candidate_name", enquiry.CandidateName);
             parameters.Add("@gender", enquiry.Gender);
@@ -131,21 +134,26 @@ namespace LeadManagement.Infrastructure.Repositories.Enquiry
             parameters.Add("@email_address", enquiry.EmailAddress);
             parameters.Add("@mobile_number", enquiry.MobileNumber);
             parameters.Add("@birth_date", enquiry.BirthDate);
-            //parameters.Add("@qualification_id", enquiry.QualificationID);
+
+            parameters.Add("@qualification_id", null);
             parameters.Add("@qualification", enquiry.Qualification);
+
             parameters.Add("@source_id", enquiry.SourceId);
-            //parameters.Add("@lead_sources", enquiry.LeadSources);
+            parameters.Add("@lead_sources", enquiry.LeadSources);
             parameters.Add("@enquiry_fors", enquiry.EnquiryFors);
             parameters.Add("@interested_topics", enquiry.InterestedTopics);
             parameters.Add("@status", enquiry.Status);
+            parameters.Add("@branch_id", enquiry.BranchId);
 
-            await connection.ExecuteAsync(
+            await connection.QuerySingleAsync<string>(
                 "erpsystem.sp_tblenquiries",
                 parameters,
-                commandType: CommandType.StoredProcedure);
+                commandType: CommandType.StoredProcedure
+            );
 
             return true;
         }
+
 
         // GET BY ID
         public async Task<EnquiryDto?> GetByIdAsync(int enquiryId)

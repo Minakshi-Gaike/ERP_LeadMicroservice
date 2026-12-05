@@ -20,18 +20,18 @@ namespace LeadManagement.Infrastructure.Repositories
                     "DefaultConnection is not configured.");
         }
 
+
         public async Task<Dictionary<string, int>>
             GetActiveSourcesAsync()
         {
             const string sql = @"
-                SELECT
-                    source_id,
-                    source_name
-                FROM erpsystem.tbllead_sources
-                WHERE ISNULL(flag, 0) = 1
-                  AND DeletedAt IS NULL
-                  AND source_name IS NOT NULL;
-            ";
+        SELECT
+            source_id,
+            source_name
+        FROM erpsystem.tbllead_sources
+        WHERE ISNULL(flag, 0) = 0
+          AND source_name IS NOT NULL;
+    ";
 
             await using var connection =
                 new SqlConnection(_connectionString);
@@ -51,6 +51,7 @@ namespace LeadManagement.Infrastructure.Repositories
                     x => x.First().SourceId,
                     StringComparer.OrdinalIgnoreCase);
         }
+
 
         public async Task<HashSet<string>>
             GetExistingEmailsAsync(

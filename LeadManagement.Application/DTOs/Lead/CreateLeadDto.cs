@@ -10,7 +10,7 @@ namespace LeadManagement.Application.DTOs.Lead
          public string? CandidateName { get; set; }
 
         [Required(ErrorMessage = "Email address is required.")]
-        [EmailAddress(ErrorMessage = "Invalid email address format.")]
+       // [EmailAddress(ErrorMessage = "Invalid email address format.")]
          public string? EmailAddress { get; set; }
 
         [Required(ErrorMessage = "Mobile number is required.")]

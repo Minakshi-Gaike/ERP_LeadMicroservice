@@ -7,11 +7,11 @@ namespace LeadManagement.Application.DTOs.EnquiryFollowup
     public class CreateEnquiryFollowupDto
     {
         [Required(ErrorMessage = "Enquiry ID is required.")]
-        [Range(1, int.MaxValue, ErrorMessage = "Invalid Enquiry ID.")]
+        //[Range(1, int.MaxValue, ErrorMessage = "Invalid Enquiry ID.")]
         public int? EnquiryId { get; set; }
 
         [Required(ErrorMessage = "SourceId is required.")]
-        [Range(1, int.MaxValue, ErrorMessage = "Invalid Source ID.")]
+        //[Range(1, int.MaxValue, ErrorMessage = "Invalid Source ID.")]
         public int? SourceId { get; set; }
 
         [Required(ErrorMessage = "Follow-up date is required.")]

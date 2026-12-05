@@ -7,7 +7,6 @@ namespace LeadManagement.Application.DTOs.Enquiry
     public class CreateEnquiryDto
     {
         [Required(ErrorMessage = "LeadId is required.")]
-        [Range(1, int.MaxValue, ErrorMessage = "Invalid Lead ID.")]
         public int? LeadId { get; set; }
 
         [Required(ErrorMessage = "EnquiryDate is required.")]
@@ -24,8 +23,7 @@ namespace LeadManagement.Application.DTOs.Enquiry
         [EmailAddress(ErrorMessage = "Please enter a valid email address.")]
         public string? EmailAddress { get; set; }
 
-        [RegularExpression(@"^[0-9]{10}$",
-            ErrorMessage = "Mobile Number must contain exactly 10 digits.")]
+        [Required(ErrorMessage = "MobileNumber is required.")]
         public string? MobileNumber { get; set; }
 
         [Required(ErrorMessage = "BirthDate is required.")]
@@ -35,10 +33,10 @@ namespace LeadManagement.Application.DTOs.Enquiry
         public string? Qualification { get; set; }
 
         [Required(ErrorMessage = "SourceId is required.")]
-        [Range(1, int.MaxValue, ErrorMessage = "Invalid Source ID.")]
+        //[Range(1, int.MaxValue, ErrorMessage = "Invalid Source ID.")]
         public int? SourceId { get; set; }
 
-        public string? LeadSources { get; set; }
+       // public string? LeadSources { get; set; }
 
         [Required(ErrorMessage = "EnquiryFors is required.")]
         public string? EnquiryFors { get; set; }
@@ -50,7 +48,7 @@ namespace LeadManagement.Application.DTOs.Enquiry
         public string? Status { get; set; }
 
         [Required(ErrorMessage = "BranchId is required.")]
-        [Range(1, int.MaxValue, ErrorMessage = "Invalid Branch ID.")]
+        //[Range(1, int.MaxValue, ErrorMessage = "Invalid Branch ID.")]
         public int? BranchId { get; set; }
     }
 }

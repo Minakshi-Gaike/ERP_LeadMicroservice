@@ -1,4 +1,5 @@
-﻿namespace LeadManagement.Application.DTOs.Lead
+﻿
+namespace LeadManagement.Application.DTOs.Lead
 {
     public class LeadImportResultDto
     {
@@ -7,6 +8,8 @@
         public int TotalRows { get; set; }
 
         public int ImportedRows { get; set; }
+
+        public int RejectedRows { get; set; }
 
         public List<string> Errors { get; set; } = new();
     }

@@ -139,7 +139,7 @@ namespace LeadManagement.Infrastructure.Repositories.Enquiry
             parameters.Add("@qualification", enquiry.Qualification);
 
             parameters.Add("@source_id", enquiry.SourceId);
-            parameters.Add("@lead_sources", enquiry.LeadSources);
+           // parameters.Add("@lead_sources", enquiry.LeadSources);
             parameters.Add("@enquiry_fors", enquiry.EnquiryFors);
             parameters.Add("@interested_topics", enquiry.InterestedTopics);
             parameters.Add("@status", enquiry.Status);

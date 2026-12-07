@@ -6,8 +6,8 @@ namespace LeadManagement.Application.DTOs.Enquiry
 {
     public class UpdateEnquiryDto
     {
-       // [Required(ErrorMessage = "Enquiry ID is required.")]
-       // public int EnquiryId { get; set; }
+        [Required(ErrorMessage = "Enquiry ID is required.")]
+        public int EnquiryId { get; set; }
 
         public int? LeadId { get; set; }
 

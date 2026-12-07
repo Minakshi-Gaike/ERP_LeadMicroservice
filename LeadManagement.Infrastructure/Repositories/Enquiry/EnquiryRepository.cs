@@ -115,7 +115,6 @@ namespace LeadManagement.Infrastructure.Repositories.Enquiry
             );
         }
 
-        // UPDATE
 
         // UPDATE
         public async Task<bool> UpdateAsync(UpdateEnquiryDto enquiry)
@@ -125,7 +124,7 @@ namespace LeadManagement.Infrastructure.Repositories.Enquiry
             var parameters = new DynamicParameters();
 
             parameters.Add("@Action", "UPDATE");
-           // parameters.Add("@enquiry_id", enquiry.EnquiryId);
+            parameters.Add("@enquiry_id", enquiry.EnquiryId);
             parameters.Add("@lead_id", enquiry.LeadId);
             parameters.Add("@enquiry_date", enquiry.EnquiryDate);
             parameters.Add("@candidate_name", enquiry.CandidateName);
@@ -139,7 +138,6 @@ namespace LeadManagement.Infrastructure.Repositories.Enquiry
             parameters.Add("@qualification", enquiry.Qualification);
 
             parameters.Add("@source_id", enquiry.SourceId);
-           // parameters.Add("@lead_sources", enquiry.LeadSources);
             parameters.Add("@enquiry_fors", enquiry.EnquiryFors);
             parameters.Add("@interested_topics", enquiry.InterestedTopics);
             parameters.Add("@status", enquiry.Status);

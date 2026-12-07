@@ -37,8 +37,21 @@ namespace LeadManagement.API.Controllers
         // UPDATE ENQUIRY
         [HttpPut("Update/{enquiryId}")]
         public async Task<IActionResult> Update(
+            [FromRoute] int enquiryId,
             [FromBody] UpdateEnquiryDto enquiry)
         {
+            if (enquiryId <= 0)
+            {
+                return BadRequest(new
+                {
+                    statusCode = 400,
+                    message = "Invalid Enquiry ID."
+                });
+            }
+
+            // URL madhun alela ID DTO madhye assign kara
+            enquiry.EnquiryId = enquiryId;
+
             var result = await _enquiryService.UpdateAsync(enquiry);
 
             if (!result)

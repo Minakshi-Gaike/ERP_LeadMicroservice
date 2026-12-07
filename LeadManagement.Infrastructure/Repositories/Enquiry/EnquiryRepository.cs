@@ -125,7 +125,7 @@ namespace LeadManagement.Infrastructure.Repositories.Enquiry
             var parameters = new DynamicParameters();
 
             parameters.Add("@Action", "UPDATE");
-            parameters.Add("@enquiry_id", enquiry.EnquiryId);
+           // parameters.Add("@enquiry_id", enquiry.EnquiryId);
             parameters.Add("@lead_id", enquiry.LeadId);
             parameters.Add("@enquiry_date", enquiry.EnquiryDate);
             parameters.Add("@candidate_name", enquiry.CandidateName);

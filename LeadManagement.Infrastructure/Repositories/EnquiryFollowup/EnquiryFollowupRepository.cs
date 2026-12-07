@@ -192,5 +192,31 @@ namespace LeadManagement.Infrastructure.Repositories.EnquiryFollowup
                 parameters,
                 commandType: CommandType.StoredProcedure);
         }
+        // =====================================================
+        // CHECK ENQUIRY EXISTS
+        // =====================================================
+
+       
+        public async Task<bool> EnquiryExistsAsync(int enquiryId)
+        {
+            using var connection = CreateConnection();
+
+            const string sql = @"
+        SELECT CASE
+            WHEN EXISTS
+            (
+                SELECT 1
+                FROM erpsystem.tblenquiries
+                WHERE enquiry_id = @EnquiryId
+                  AND DeletedAt IS NULL
+            )
+            THEN CAST(1 AS BIT)
+            ELSE CAST(0 AS BIT)
+        END;";
+
+            return await connection.ExecuteScalarAsync<bool>(
+                sql,
+                new { EnquiryId = enquiryId });
+        }
     }
 }

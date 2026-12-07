@@ -54,8 +54,8 @@ namespace LeadManagement.Application.Services.Enquiry
             {
                 bool emailExists =
                     await _enquiryRepository.EmailExistsAsync(
-                        enquiry.EmailAddress.Trim(),
-                        enquiry.EnquiryId);
+                        enquiry.EmailAddress.Trim());
+                       //enquiry.EnquiryId);
 
                 if (emailExists)
                 {
@@ -69,8 +69,8 @@ namespace LeadManagement.Application.Services.Enquiry
             {
                 bool mobileExists =
                     await _enquiryRepository.MobileExistsAsync(
-                        enquiry.MobileNumber.Trim(),
-                        enquiry.EnquiryId);
+                        enquiry.MobileNumber.Trim());
+                        //enquiry.EnquiryId);
 
                 if (mobileExists)
                 {

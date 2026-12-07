@@ -21,6 +21,7 @@ namespace LeadManagement.Application.Interfaces.Repositories.EnquiryFollowup
 
         // Get all follow-ups for a specific enquiry
         Task<IEnumerable<TblEnquiryFollowup>> GetByEnquiryIdAsync(int enquiryId);
+        Task<bool> EnquiryExistsAsync(int enquiryId);
     }
 }
 

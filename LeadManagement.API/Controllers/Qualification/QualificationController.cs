@@ -1,10 +1,12 @@
 ﻿
 using LeadManagement.Application.DTOs.Qualification;
 using LeadManagement.Application.Interfaces.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LeadManagement.API.Controllers
 {
+    [Authorize(Roles = "Counsellor,Super User")]
     [ApiController]
     [Route("api/[controller]")]
     public class QualificationController : ControllerBase

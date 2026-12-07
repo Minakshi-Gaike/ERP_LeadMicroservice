@@ -21,11 +21,13 @@ using LeadManagement.Infrastructure.Repositories.Lead;
 using LeadManagement.Infrastructure.Repositories.LeadSource;
 using LeadManagement.Infrastructure.Repositories.TrainingCourse;
 using LeadManagement.Infrastructure.Services;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
 using Serilog;
-
-
-
+using System.Security.Claims;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -58,6 +60,58 @@ builder.Services.AddCors(options =>
             .AllowAnyMethod();
     });
 });
+
+// =====================================================
+// JWT AUTHENTICATION CONFIGURATION
+// =====================================================
+
+var jwtSettings = builder.Configuration.GetSection("JwtSettings");
+
+var jwtKey = jwtSettings["Key"];
+var jwtIssuer = jwtSettings["Issuer"];
+var jwtAudience = jwtSettings["Audience"];
+
+if (string.IsNullOrWhiteSpace(jwtKey) ||
+    string.IsNullOrWhiteSpace(jwtIssuer) ||
+    string.IsNullOrWhiteSpace(jwtAudience))
+{
+    throw new InvalidOperationException(
+        "JWT configuration is missing. Check JwtSettings in appsettings.json.");
+}
+
+builder.Services
+    .AddAuthentication(options =>
+    {
+        options.DefaultAuthenticateScheme =
+            JwtBearerDefaults.AuthenticationScheme;
+
+        options.DefaultChallengeScheme =
+            JwtBearerDefaults.AuthenticationScheme;
+    })
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = jwtIssuer,
+
+            ValidateAudience = true,
+            ValidAudience = jwtAudience,
+
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(jwtKey)),
+
+            ValidateLifetime = true,
+
+            RoleClaimType = ClaimTypes.Role,
+            NameClaimType = ClaimTypes.Name,
+
+            ClockSkew = TimeSpan.Zero
+        };
+    });
+
+builder.Services.AddAuthorization();
 
 // =====================================================
 // CONTROLLERS AND MODEL VALIDATION
@@ -94,11 +148,33 @@ builder.Services
     });
 
 // =====================================================
-// SWAGGER
+// SWAGGER WITH JWT BEARER AUTHENTICATION
+// =====================================================
+// =====================================================
+// SWAGGER WITH JWT BEARER AUTHENTICATION
 // =====================================================
 
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+
+builder.Services.AddSwaggerGen(options =>
+{
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        In = ParameterLocation.Header,
+        Description = "Enter JWT Bearer Token"
+    });
+
+    options.AddSecurityRequirement(document =>
+        new OpenApiSecurityRequirement
+        {
+            [new OpenApiSecuritySchemeReference("Bearer", document)] = []
+        });
+});
+
 
 // =====================================================
 // REPOSITORY REGISTRATION
@@ -134,7 +210,6 @@ var app = builder.Build();
 
 // =====================================================
 // GLOBAL EXCEPTION HANDLING
-// Keep this before other middleware
 // =====================================================
 
 app.UseMiddleware<ExceptionHandlingMiddleware>();
@@ -159,6 +234,14 @@ app.UseHttpsRedirection();
 app.UseRouting();
 
 app.UseCors("AllowAll");
+
+// =====================================================
+// AUTHENTICATION AND AUTHORIZATION
+// =====================================================
+
+app.UseAuthentication();
+
+app.UseAuthorization();
 
 // =====================================================
 // CONTROLLERS

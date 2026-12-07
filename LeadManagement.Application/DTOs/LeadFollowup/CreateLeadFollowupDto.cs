@@ -11,9 +11,9 @@ namespace LeadManagement.Application.DTOs.LeadFollowup
 
         public int LeadId { get; set; }
 
-        [Required(ErrorMessage = "CandidateName is required.")]
+       // [Required(ErrorMessage = "CandidateName is required.")]
 
-        public string? CandidateName { get; set; }
+        //public string? CandidateName { get; set; }
 
         [Required(ErrorMessage = "FollowUpDate is required.")]
 

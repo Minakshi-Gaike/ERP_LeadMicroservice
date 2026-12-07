@@ -1,10 +1,11 @@
-﻿
+﻿using Microsoft.AspNetCore.Authorization;
 using LeadManagement.Application.DTOs.Enquiry;
 using LeadManagement.Application.Interfaces.Services.Enquiry;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LeadManagement.API.Controllers
 {
+    [Authorize(Roles = "Counsellor,Super User")]
     [Route("api/[controller]")]
     [ApiController]
     public class EnquiryController : ControllerBase

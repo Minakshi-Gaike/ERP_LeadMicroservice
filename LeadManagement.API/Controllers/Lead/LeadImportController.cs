@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace LeadManagement.API.Controllers
 {
+    [Authorize(Roles = "Counsellor,Super User")]
     [ApiController]
     [Route("api/lead-import")]
     public class LeadImportController : ControllerBase

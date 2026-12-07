@@ -1,10 +1,12 @@
 ﻿
 using LeadManagement.Application.DTOs.EnquiryFollowup;
 using LeadManagement.Application.Interfaces.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LeadManagement.API.Controllers.EnquiryFollowup
 {
+    [Authorize(Roles = "Counsellor,Super User")]
     [Route("api/[controller]")]
     [ApiController]
     //[Authorize(Roles = "Counsellor, Super User")]
@@ -141,7 +143,20 @@ namespace LeadManagement.API.Controllers.EnquiryFollowup
             {
                 return BadRequest(new
                 {
+                    success = false,
                     message = "Valid Enquiry ID is required."
+                });
+            }
+
+            var enquiryExists =
+                await _followupService.EnquiryExistsAsync(enquiryId);
+
+            if (!enquiryExists)
+            {
+                return NotFound(new
+                {
+                    success = false,
+                    message = $"Enquiry ID {enquiryId} does not exist."
                 });
             }
 

@@ -1,10 +1,12 @@
 ﻿
 using LeadManagement.Application.DTOs.Lead;
 using LeadManagement.Application.Interfaces.Services.Lead;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LeadManagement.API.Controllers.Lead
 {
+    [Authorize(Roles = "Counsellor,Super User")]
     [Route("api/[controller]")]
     [ApiController]
     //[Authorize(Roles = "Counsellor, Super User")]

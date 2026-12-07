@@ -383,5 +383,12 @@ namespace LeadManagement.Application.Services
 
             return followups;
         }
+        public async Task<bool> EnquiryExistsAsync(int enquiryId)
+        {
+            if (enquiryId <= 0)
+                return false;
+
+            return await _followupRepository.EnquiryExistsAsync(enquiryId);
+        }
     }
 }

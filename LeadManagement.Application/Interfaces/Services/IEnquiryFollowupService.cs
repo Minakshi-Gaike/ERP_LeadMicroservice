@@ -27,5 +27,7 @@ namespace LeadManagement.Application.Interfaces.Services
 
         // GET BY ENQUIRY ID
         Task<IEnumerable<EnquiryFollowupDto>> GetByEnquiryIdAsync(int enquiryId);
+        // CHECK ENQUIRY EXISTS
+        Task<bool> EnquiryExistsAsync(int enquiryId);
     }
 }

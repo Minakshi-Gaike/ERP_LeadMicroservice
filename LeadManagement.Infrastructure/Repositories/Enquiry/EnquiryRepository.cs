@@ -117,14 +117,14 @@ namespace LeadManagement.Infrastructure.Repositories.Enquiry
 
 
         // UPDATE
-        public async Task<bool> UpdateAsync(UpdateEnquiryDto enquiry)
+        public async Task<bool> UpdateAsync(int EnquiryId, UpdateEnquiryDto enquiry)
         {
             using var connection = CreateConnection();
 
             var parameters = new DynamicParameters();
 
             parameters.Add("@Action", "UPDATE");
-            parameters.Add("@enquiry_id", enquiry.EnquiryId);
+            parameters.Add("@enquiry_id", EnquiryId);
             parameters.Add("@lead_id", enquiry.LeadId);
             parameters.Add("@enquiry_date", enquiry.EnquiryDate);
             parameters.Add("@candidate_name", enquiry.CandidateName);

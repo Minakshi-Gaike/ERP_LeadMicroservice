@@ -47,7 +47,7 @@ namespace LeadManagement.Application.Services.Enquiry
         // UPDATE ENQUIRY
         // =====================================================
 
-        public async Task<bool> UpdateAsync(UpdateEnquiryDto enquiry)
+        public async Task<bool> UpdateAsync(int EnquiryId, UpdateEnquiryDto enquiry)
         {
             // Check duplicate email excluding current enquiry
             if (!string.IsNullOrWhiteSpace(enquiry.EmailAddress))
@@ -55,7 +55,7 @@ namespace LeadManagement.Application.Services.Enquiry
                 bool emailExists =
                     await _enquiryRepository.EmailExistsAsync(
                         enquiry.EmailAddress.Trim(),
-                        enquiry.EnquiryId);
+                        EnquiryId);
 
                 if (emailExists)
                 {
@@ -70,7 +70,7 @@ namespace LeadManagement.Application.Services.Enquiry
                 bool mobileExists =
                     await _enquiryRepository.MobileExistsAsync(
                         enquiry.MobileNumber.Trim(),
-                        enquiry.EnquiryId);
+                        EnquiryId);
 
                 if (mobileExists)
                 {
@@ -79,7 +79,7 @@ namespace LeadManagement.Application.Services.Enquiry
                 }
             }
 
-            return await _enquiryRepository.UpdateAsync(enquiry);
+            return await _enquiryRepository.UpdateAsync(EnquiryId, enquiry);
         }
 
         // =====================================================

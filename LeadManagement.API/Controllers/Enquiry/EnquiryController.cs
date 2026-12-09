@@ -50,9 +50,9 @@ namespace LeadManagement.API.Controllers
             }
 
             // URL madhun alela ID DTO madhye assign kara
-            enquiry.EnquiryId = enquiryId;
+            //enquiry.EnquiryId = enquiryId;
 
-            var result = await _enquiryService.UpdateAsync(enquiry);
+            var result = await _enquiryService.UpdateAsync(enquiryId, enquiry);
 
             if (!result)
             {

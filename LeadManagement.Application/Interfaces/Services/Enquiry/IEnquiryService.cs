@@ -6,7 +6,7 @@ namespace LeadManagement.Application.Interfaces.Services.Enquiry
     {
         Task<int> CreateAsync(CreateEnquiryDto enquiry);
 
-        Task<bool> UpdateAsync(UpdateEnquiryDto enquiry);
+        Task<bool> UpdateAsync(int EnquiryId, UpdateEnquiryDto enquiry);
 
         Task<EnquiryDto?> GetByIdAsync(int enquiryId);
 

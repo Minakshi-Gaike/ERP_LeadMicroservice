@@ -6,8 +6,8 @@ namespace LeadManagement.Application.DTOs.Enquiry
 {
     public class UpdateEnquiryDto
     {
-        [Required(ErrorMessage = "Enquiry ID is required.")]
-        public int EnquiryId { get; set; }
+       // [Required(ErrorMessage = "Enquiry ID is required.")]
+       // public int EnquiryId { get; set; }
 
         public int? LeadId { get; set; }
 
@@ -22,10 +22,7 @@ namespace LeadManagement.Application.DTOs.Enquiry
 
         public string? LocalAddress { get; set; }
 
-        [Required(ErrorMessage = "Gender is required.")]
-        public string? EmailAddress { get; set; }
-
-        [Required(ErrorMessage = "MobileNumber is required.")]
+         public string? EmailAddress { get; set; }
 
         public string? MobileNumber { get; set; }
 

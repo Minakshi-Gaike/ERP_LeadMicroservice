@@ -9,7 +9,7 @@ namespace LeadManagement.Application.Interfaces.Repositories.Enquiry
         Task<int> CreateAsync(CreateEnquiryDto enquiry);
 
         // UPDATE
-        Task<bool> UpdateAsync(UpdateEnquiryDto enquiry);
+        Task<bool> UpdateAsync(int EnquiryId, UpdateEnquiryDto enquiry);
 
         // CHECK DUPLICATE EMAIL
         Task<bool> EmailExistsAsync(

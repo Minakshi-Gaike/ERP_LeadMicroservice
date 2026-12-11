@@ -1,4 +1,5 @@
-﻿using Dapper;
+﻿
+using Dapper;
 using LeadManagement.Application.DTOs.Enquiry;
 using LeadManagement.Application.Interfaces.Repositories.Enquiry;
 using Microsoft.Data.SqlClient;
@@ -115,7 +116,6 @@ namespace LeadManagement.Infrastructure.Repositories.Enquiry
             );
         }
 
-
         // UPDATE
         public async Task<bool> UpdateAsync(int EnquiryId, UpdateEnquiryDto enquiry)
         {
@@ -152,7 +152,6 @@ namespace LeadManagement.Infrastructure.Repositories.Enquiry
             return true;
         }
 
-
         // GET BY ID
         public async Task<EnquiryDto?> GetByIdAsync(int enquiryId)
         {
@@ -177,6 +176,21 @@ namespace LeadManagement.Infrastructure.Repositories.Enquiry
             var parameters = new DynamicParameters();
 
             parameters.Add("@Action", "GETALL");
+
+            return await connection.QueryAsync<EnquiryDto>(
+                "erpsystem.sp_tblenquiries",
+                parameters,
+                commandType: CommandType.StoredProcedure);
+        }
+
+        // GET DELETED ENQUIRIES
+        public async Task<IEnumerable<EnquiryDto>> GetDeletedEnquiriesAsync()
+        {
+            using var connection = CreateConnection();
+
+            var parameters = new DynamicParameters();
+
+            parameters.Add("@Action", "GETDELETED");
 
             return await connection.QueryAsync<EnquiryDto>(
                 "erpsystem.sp_tblenquiries",

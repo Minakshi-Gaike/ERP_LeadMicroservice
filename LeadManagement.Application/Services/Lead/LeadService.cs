@@ -69,19 +69,37 @@ namespace LeadManagement.Application.Services.Lead
             return leadId;
         }
 
-
         // =====================================================
         // UPDATE
         // =====================================================
 
-
-        public async Task<bool> UpdateAsync(UpdateLeadDto lead)
+            public async Task<bool> UpdateAsync(UpdateLeadDto lead)
         {
             _logger.LogInformation(
                 "Updating lead. LeadId: {LeadId}, SourceId: {SourceId}",
                 lead.LeadId,
                 lead.SourceId);
 
+            // VALIDATE LEAD ID
+            if (lead.LeadId <= 0)
+            {
+                throw new ArgumentException("Invalid Lead ID.");
+            }
+
+            // CHECK ACTIVE LEAD
+            var existingLead =
+                await _leadRepository.GetByIdAsync(lead.LeadId);
+
+            if (existingLead == null)
+            {
+                _logger.LogWarning(
+                    "Lead not found or deleted. LeadId: {LeadId}",
+                    lead.LeadId);
+
+                return false;
+            }
+
+            // CHECK DUPLICATE EMAIL
             if (await _leadRepository.EmailExistsAsync(
                 lead.EmailAddress!.Trim(),
                 lead.LeadId))
@@ -90,6 +108,7 @@ namespace LeadManagement.Application.Services.Lead
                     "Another lead with this email address already exists.");
             }
 
+            // CHECK DUPLICATE MOBILE
             if (await _leadRepository.MobileExistsAsync(
                 lead.MobileNumber!.Trim(),
                 lead.LeadId))
@@ -122,6 +141,7 @@ namespace LeadManagement.Application.Services.Lead
 
             return result;
         }
+
 
 
         // =====================================================
@@ -329,5 +349,37 @@ namespace LeadManagement.Application.Services.Lead
             return mobile.Length == 10 &&
                    mobile.All(char.IsDigit);
         }
+
+        // =====================================================
+        // GET DELETED LEADS
+        // =====================================================
+
+        public async Task<IEnumerable<LeadDto>> GetDeletedLeadsAsync()
+        {
+            _logger.LogInformation(
+                "Getting all deleted leads.");
+
+            var entities =
+                await _leadRepository.GetDeletedLeadsAsync();
+
+            _logger.LogInformation(
+                "Retrieved {Count} deleted leads.",
+                entities.Count());
+
+            return entities.Select(entity => new LeadDto
+            {
+                LeadId = entity.LeadId,
+                CandidateName = entity.CandidateName,
+                EmailAddress = entity.EmailAddress,
+                MobileNumber = entity.MobileNumber,
+                TrainingType = entity.TrainingType,
+                Description = entity.Description,
+                Status = entity.Status,
+                LeadDate = entity.LeadDate,
+                SourceId = entity.SourceId,
+                SourceName = entity.SourceName
+            });
+        }
+
     }
 }

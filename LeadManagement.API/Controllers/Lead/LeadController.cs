@@ -156,6 +156,15 @@ namespace LeadManagement.API.Controllers.Lead
             });
         }
 
+        // GET: api/Lead/GetDeletedLeads
+        [HttpGet("GetDeletedLeads")]
+        public async Task<IActionResult> GetDeletedLeads()
+        {
+            var leads = await _leadService.GetDeletedLeadsAsync();
+            return Ok(leads);
+        }
+
+
         // PUT: api/Lead/Restore/5
         [HttpPut("Restore/{id:int}")]
         public async Task<IActionResult> Restore(int id)

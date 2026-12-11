@@ -180,5 +180,18 @@ namespace LeadManagement.Infrastructure.Repositories.Lead
                 parameters,
                 commandType: CommandType.StoredProcedure);
         }
+        public async Task<IEnumerable<TblLead>> GetDeletedLeadsAsync()
+        {
+            using var connection = CreateConnection();
+
+            var parameters = new DynamicParameters();
+
+            parameters.Add("@Action", "GETDELETED");
+
+            return await connection.QueryAsync<TblLead>(
+                "erpsystem.sp_tblleads",
+                parameters,
+                commandType: CommandType.StoredProcedure);
+        }
     }
 }

@@ -18,5 +18,6 @@ namespace LeadManagement.Application.Interfaces.Services.Lead
         Task<IEnumerable<LeadDto>> GetAllAsync();
 
         Task<IEnumerable<LeadDto>> GetBySourceIdAsync(int sourceId);
+        Task<IEnumerable<LeadDto>> GetDeletedLeadsAsync();
     }
 }

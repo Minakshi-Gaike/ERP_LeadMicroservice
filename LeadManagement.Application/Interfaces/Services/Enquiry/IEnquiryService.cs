@@ -17,5 +17,6 @@ namespace LeadManagement.Application.Interfaces.Services.Enquiry
         Task<bool> RestoreAsync(int enquiryId);
 
         Task<IEnumerable<EnquiryDto>> GetCandidatesAsync();
+        Task<IEnumerable<EnquiryDto>> GetDeletedEnquiriesAsync();
     }
 }

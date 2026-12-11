@@ -27,6 +27,9 @@ namespace LeadManagement.Application.Interfaces.Repositories.Enquiry
         // GET ALL
         Task<IEnumerable<EnquiryDto>> GetAllAsync();
 
+        // GET DELETED ENQUIRIES
+        Task<IEnumerable<EnquiryDto>> GetDeletedEnquiriesAsync();
+
         // DELETE
         Task<bool> DeleteAsync(int enquiryId);
 

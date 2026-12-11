@@ -99,6 +99,13 @@ namespace LeadManagement.Application.Services.Enquiry
         {
             return await _enquiryRepository.GetAllAsync();
         }
+        // =====================================================
+        // GET DELETED ENQUIRIES
+        // =====================================================
+        public async Task<IEnumerable<EnquiryDto>> GetDeletedEnquiriesAsync()
+        {
+            return await _enquiryRepository.GetDeletedEnquiriesAsync();
+        }
 
         // =====================================================
         // DELETE

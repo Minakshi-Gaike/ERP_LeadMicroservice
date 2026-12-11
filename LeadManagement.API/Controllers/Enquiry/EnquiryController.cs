@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿
+using Microsoft.AspNetCore.Authorization;
 using LeadManagement.Application.DTOs.Enquiry;
 using LeadManagement.Application.Interfaces.Services.Enquiry;
 using Microsoft.AspNetCore.Mvc;
@@ -34,6 +35,7 @@ namespace LeadManagement.API.Controllers
                     enquiryId = result
                 });
         }
+
         // UPDATE ENQUIRY
         [HttpPut("Update/{enquiryId}")]
         public async Task<IActionResult> Update(
@@ -48,9 +50,6 @@ namespace LeadManagement.API.Controllers
                     message = "Invalid Enquiry ID."
                 });
             }
-
-            // URL madhun alela ID DTO madhye assign kara
-            //enquiry.EnquiryId = enquiryId;
 
             var result = await _enquiryService.UpdateAsync(enquiryId, enquiry);
 
@@ -102,6 +101,16 @@ namespace LeadManagement.API.Controllers
         public async Task<IActionResult> GetAll()
         {
             var enquiries = await _enquiryService.GetAllAsync();
+
+            return Ok(enquiries);
+        }
+
+        // GET DELETED ENQUIRIES
+        [HttpGet("GetDeletedEnquiries")]
+        public async Task<IActionResult> GetDeletedEnquiries()
+        {
+            var enquiries =
+                await _enquiryService.GetDeletedEnquiriesAsync();
 
             return Ok(enquiries);
         }

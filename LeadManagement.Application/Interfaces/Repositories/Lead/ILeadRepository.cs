@@ -21,6 +21,7 @@ namespace LeadManagement.Application.Interfaces.Repositories.Lead
 
         Task<IEnumerable<TblLead>> GetAllAsync();
         Task<IEnumerable<TblLead>> GetBySourceIdAsync(int sourceId);
+        Task<IEnumerable<TblLead>> GetDeletedLeadsAsync();
         Task<bool> EmailExistsAsync(string email, int? leadId = null);
         Task<bool> MobileExistsAsync(string mobile, int? leadId = null);
     }
